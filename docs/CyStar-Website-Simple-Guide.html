@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CyStar Website — Simple Non-Technical Guide</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            padding: 36px 24px 64px;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: #f4f6fb;
+            color: #111827;
+            line-height: 1.7;
+            -webkit-font-smoothing: antialiased;
+        }
+        .toolbar {
+            max-width: 900px;
+            margin: 0 auto 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+        .btn-print {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 20px;
+            border-radius: 9px;
+            border: none;
+            background: #1e1b4b;
+            color: #ffffff;
+            font-family: inherit;
+            font-size: 13.5px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .btn-print:hover { background: #4f46e5; }
+        .doc {
+            max-width: 900px;
+            margin: 0 auto;
+            background: #ffffff;
+            border: 1px solid #dde2f4;
+            border-radius: 16px;
+            padding: 48px 54px;
+            box-shadow: 0 12px 32px rgba(30, 27, 75, 0.06);
+        }
+        .doc-header {
+            border-bottom: 2px solid #1e1b4b;
+            padding-bottom: 22px;
+            margin-bottom: 30px;
+        }
+        .kicker {
+            display: inline-block;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: #4f46e5;
+            background: #eef2ff;
+            padding: 4px 11px;
+            border-radius: 999px;
+            margin-bottom: 10px;
+        }
+        h1 {
+            font-family: 'Space Grotesk', 'Inter', sans-serif;
+            margin: 0 0 8px;
+            font-size: 28px;
+            line-height: 1.2;
+            color: #1e1b4b;
+            letter-spacing: -0.025em;
+        }
+        .subtitle {
+            margin: 0;
+            font-size: 14.5px;
+            color: #475569;
+        }
+        h2 {
+            font-family: 'Space Grotesk', 'Inter', sans-serif;
+            margin: 34px 0 12px;
+            font-size: 20px;
+            color: #1e1b4b;
+            padding-bottom: 6px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        p { margin: 0 0 12px; font-size: 14.5px; color: #1f2937; }
+        ul, ol { margin: 0 0 14px; padding-left: 22px; font-size: 14.5px; color: #1f2937; }
+        li { margin-bottom: 7px; }
+        .analogy-box {
+            padding: 18px 22px;
+            border-radius: 12px;
+            background: #eef2ff;
+            border: 1px solid #c7d2fe;
+            border-left: 4px solid #4f46e5;
+            margin: 16px 0 22px;
+            font-size: 14.5px;
+            color: #1e1b4b;
+        }
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 14px;
+            margin: 16px 0 22px;
+        }
+        .tech-card {
+            padding: 16px 18px;
+            border-radius: 12px;
+            background: #f8f9fc;
+            border: 1px solid #dde2f4;
+        }
+        .tech-card strong {
+            display: block;
+            font-size: 15px;
+            color: #1e1b4b;
+            margin-bottom: 4px;
+        }
+        .tech-role {
+            display: inline-block;
+            font-size: 11px;
+            font-weight: 700;
+            color: #4f46e5;
+            background: #eef2ff;
+            padding: 2px 8px;
+            border-radius: 999px;
+            margin-bottom: 8px;
+        }
+        .tech-card p {
+            margin: 0;
+            font-size: 13.5px;
+            color: #334155;
+            line-height: 1.55;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 14px 0 22px;
+            font-size: 13.5px;
+        }
+        th, td {
+            border: 1px solid #e2e8f0;
+            padding: 11px 13px;
+            text-align: left;
+            vertical-align: top;
+        }
+        th {
+            background: #f8f9fc;
+            color: #1e1b4b;
+            font-weight: 700;
+            font-size: 12.5px;
+        }
+        .win { color: #047857; font-weight: 700; }
+        .note-box {
+            padding: 15px 18px;
+            border-radius: 10px;
+            background: #f0fdfa;
+            border: 1px solid #99f6e4;
+            border-left: 4px solid #0d9488;
+            color: #134e4a;
+            font-size: 13.5px;
+            margin: 16px 0 20px;
+        }
+        .doc-footer {
+            margin-top: 36px;
+            padding-top: 16px;
+            border-top: 1px solid #e2e8f0;
+            font-size: 12px;
+            color: #64748b;
+            display: flex;
+            justify-content: space-between;
+        }
+        @media (max-width: 700px) {
+            .doc { padding: 28px 22px; }
+            .card-grid { grid-template-columns: 1fr; }
+        }
+        @media print {
+            body { background: #ffffff; padding: 0; }
+            .toolbar { display: none !important; }
+            .doc { box-shadow: none; border: none; padding: 0; max-width: 100%; }
+            h2 { page-break-after: avoid; }
+            table, tr, .tech-card, .analogy-box, .note-box { page-break-inside: avoid; }
+        }
+    </style>
+</head>
+<body>
+    <div class="toolbar">
+        <span style="font-size:13px;color:#475569;font-weight:600;">Plain-English Guide &mdash; CyStar Website</span>
+        <button type="button" class="btn-print" onclick="window.print()">&#128424; Download / Save as PDF</button>
+    </div>
+
+    <article class="doc">
+        <header class="doc-header">
+            <span class="kicker">Easy-to-Understand Project Guide</span>
+            <h1>How the New CyStar Website Works (In Simple Language)</h1>
+            <p class="subtitle">What we are building, which languages &amp; tools are used, and how it differs from traditional PHP + MySQL websites.</p>
+        </header>
+
+        <h2>1. What Are We Building Exactly?</h2>
+        <p>We are building a <strong>modern, fast, and secure website with its own easy-to-use Admin Dashboard</strong> for <strong>CyStar (Centre for Cybersecurity, Trust and Reliability, IIT Madras)</strong>.</p>
+        <p>Instead of using a heavy system like WordPress (which needs constant plugin updates and a separate database), we built a <strong>lightweight custom Website + Visual Page Builder</strong>:</p>
+        <ul>
+            <li><strong>For Visitors:</strong> A contemporary, smooth, fast-loading website with clean links (like <code>/research</code>, <code>/events</code>), modern animations, and a Newsletter Subscribe option.</li>
+            <li><strong>For the CyStar Team (Admin):</strong> A password-protected <strong>Admin Dashboard</strong> where anyone &mdash; even without coding knowledge &mdash; can create new pages, change text, swap photos/icons, resize columns, pick animations, and click <strong>Save &amp; Publish</strong> (just like Canva or PowerPoint).</li>
+        </ul>
+
+        <div class="analogy-box">
+            <strong>Simple Everyday Analogy:</strong><br>
+            Think of a traditional <strong>PHP + MySQL</strong> website like a <em>giant warehouse with a separate database manager</em> &mdash; every time someone visits a page, the server has to call the warehouse, search multiple shelves, assemble the page, and send it back.<br><br>
+            Our <strong>Flat-File PHP + JSON</strong> website is like a <em>neat, labeled filing cabinet right on the desk</em> &mdash; every page (Home, Research, Events) is saved in its own tiny, ready-to-read file. When someone visits a page, the server grabs that 1 file instantly.
+        </div>
+
+        <h2>2. Languages &amp; Tools Used (Explained Simply)</h2>
+        <p>Think of building a website like building a modern office building &mdash; each language has one clear job:</p>
+
+        <div class="card-grid">
+            <div class="tech-card">
+                <span class="tech-role">The Structure (Skeleton)</span>
+                <strong>HTML (HyperText Markup Language)</strong>
+                <p>Creates the building blocks of every page &mdash; headings, paragraphs, images, buttons, links, and sections.</p>
+            </div>
+            <div class="tech-card">
+                <span class="tech-role">The Interior Design (Look &amp; Feel)</span>
+                <strong>CSS (Cascading Style Sheets)</strong>
+                <p>Controls all visual beauty &mdash; colors (Midnight Indigo, Violet, Cyan), fonts, spacing, responsive mobile layout, hover effects, and 3D animations.</p>
+            </div>
+            <div class="tech-card">
+                <span class="tech-role">The Motion &amp; Interactivity</span>
+                <strong>JavaScript (JS)</strong>
+                <p>Makes the page respond to visitors &mdash; opening the Light Menu, filtering News &amp; Events categories, and powering smooth 3D scroll parallax effects.</p>
+            </div>
+            <div class="tech-card">
+                <span class="tech-role">The Behind-the-Scenes Engine</span>
+                <strong>PHP (Server-Side Language)</strong>
+                <p>Runs safely on the web server. It checks the Admin login, loads the requested page, saves edits, uploads photos, creates automatic backups, and sends newsletters.</p>
+            </div>
+            <div class="tech-card">
+                <span class="tech-role">The Lightweight Storage</span>
+                <strong>JSON (Flat-File Data)</strong>
+                <p>Simple, structured text files (one per page, like <code>home.json</code> or <code>about.json</code>). Replaces a heavy MySQL database while staying super fast and easy to back up.</p>
+            </div>
+            <div class="tech-card">
+                <span class="tech-role">The Visual Drag-and-Drop Editor</span>
+                <strong>GrapesJS (Visual Builder)</strong>
+                <p>Powers the no-code editor inside the Admin Dashboard so staff can drag sections, resize columns/rows, swap images/SVGs, and pick scroll animations visually.</p>
+            </div>
+            <div class="tech-card">
+                <span class="tech-role">Scroll Reveal Library</span>
+                <strong>AOS (Animate On Scroll)</strong>
+                <p>Smoothly fades, slides, or zooms sections into view as visitors scroll down any page.</p>
+            </div>
+            <div class="tech-card">
+                <span class="tech-role">Clean URLs &amp; Security Locks</span>
+                <strong>Apache <code>.htaccess</code> Rules</strong>
+                <p>Turns technical URLs (<code>index.php?page=about</code>) into clean links (<code>/about</code>), and locks private folders so outsiders cannot open raw data files.</p>
+            </div>
+        </div>
+
+        <h2>3. How Is This Different From PHP + MySQL (or WordPress)?</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th style="width:20%;">Feature</th>
+                    <th style="width:40%;">Our System (Flat-File PHP + JSON)</th>
+                    <th style="width:40%;">Traditional PHP + MySQL / WordPress</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>Where Content Lives</strong></td>
+                    <td><span class="win">1 clean file per page</span> (e.g., <code>home.json</code>, <code>events.json</code>).</td>
+                    <td>Stored inside complex MySQL database tables that require a running database server.</td>
+                </tr>
+                <tr>
+                    <td><strong>Website Speed</strong></td>
+                    <td><span class="win">Very Fast:</span> Opens 1 small file directly (zero database queries).</td>
+                    <td>Slower: Must connect to MySQL and run multiple queries on every page visit.</td>
+                </tr>
+                <tr>
+                    <td><strong>Cybersecurity</strong></td>
+                    <td><span class="win">Zero SQL Injection risk</span> (no SQL database to hack) and zero third-party WordPress plugin exploits.</td>
+                    <td>SQL Injection and outdated WordPress plugins are the #1 and #2 causes of website hacks.</td>
+                </tr>
+                <tr>
+                    <td><strong>Maintenance</strong></td>
+                    <td><span class="win">Almost Zero:</span> No database crashes, no weekly plugin updates, no broken themes.</td>
+                    <td>Requires ongoing MySQL administration, plugin updates, and compatibility fixes.</td>
+                </tr>
+                <tr>
+                    <td><strong>Backups &amp; Moving</strong></td>
+                    <td><span class="win">Copy &amp; Paste one folder</span> &mdash; plus automatic 5-version undo history per page.</td>
+                    <td>Requires exporting/importing SQL dumps and fixing database connection strings.</td>
+                </tr>
+                <tr>
+                    <td><strong>Hosting Cost</strong></td>
+                    <td><span class="win">Works on any basic PHP host</span> (no database server needed).</td>
+                    <td>Requires both PHP and MySQL server resources.</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <div class="note-box">
+            <strong>When WOULD you need MySQL?</strong><br>
+            A database like MySQL is great for massive apps like Amazon, banking portals, or sites with 50,000+ user logins and live financial transactions. For an institutional research center website like <strong>CyStar</strong> (pages, news, events, media, and newsletters), <strong>Flat-File PHP + JSON</strong> is faster, safer, cleaner, and far easier for your team to own long-term.
+        </div>
+
+        <h2>4. How Easy Is It for the CyStar Team After Handover?</h2>
+        <ol>
+            <li><strong>Log in</strong> to the CyStar Admin Portal (<code>/admin/</code>).</li>
+            <li><strong>Create or Pick a Page:</strong> Click <strong>+ New Page</strong> or click <strong>Edit Visually</strong> on any existing page.</li>
+            <li><strong>Edit Visually (Zero Code):</strong> Click text to type, drag edges to resize columns/rows, click <strong>BG Image</strong> or <strong>SVG</strong> to swap photos/icons, and open the <strong>Motion</strong> tab to choose scroll/parallax animations.</li>
+            <li><strong>Publish Safely:</strong> Click <strong>Save &amp; Publish</strong> &mdash; the live site updates immediately and a backup of the previous version is saved automatically.</li>
+            <li><strong>Send Newsletters:</strong> From the Admin Dashboard, view verified subscribers and send either a <strong>bulk newsletter to everyone</strong> or an <strong>individual email to one person</strong> via authenticated SMTP.</li>
+        </ol>
+
+        <footer class="doc-footer">
+            <span>CyStar &mdash; Centre for Cybersecurity, Trust and Reliability, IIT Madras</span>
+            <span>Simple Project Guide</span>
+        </footer>
+    </article>
+</body>
+</html>

@@ -1,0 +1,909 @@
+{
+    "slug": "test-about",
+    "title": "test about — Cystar",
+    "updated_at": "2026-12-09 17:30:03",
+    "html": "<body><section data-aos=\"fade-in\" class=\"pb-hero\"><div class=\"pb-wrap pb-hero-inner\"><span class=\"pb-pill\">CYSTAR</span><h1 id=\"i2cws\">Build Modern Experiences Faster</h1><p>Click this section and use \"BG Image\" in the top bar to swap the background photo anytime.</p><div class=\"pb-actions\"><a href=\"#\" class=\"pb-btn-primary\">Get Started</a><a href=\"#\" class=\"pb-btn-outline\">Learn More</a></div></div></section><section class=\"pb-section\"><div class=\"pb-wrap pb-grid-2\"><div data-aos=\"fade-right\"><h2 id=\"iud8f\">Get in Touch</h2><p id=\"icfp9\">Reach out to the Cystar team for consultations, support, or partnerships.</p><p id=\"itwvy\"><strong>Email:</strong> hello@cystar.com</p><p id=\"imxcx\"><strong>Phone:</strong> +1 (800) 555-0199</p><p id=\"i5ct8\"><strong>Office:</strong> Innovation Park, Suite 400</p></div><div data-aos=\"fade-left\" class=\"pb-card\"><h3>Start a Conversation</h3><p id=\"i03dl\">Click the button below to schedule a call or email our team directly.</p><a href=\"mailto:hello@cystar.com\" class=\"pb-btn-primary\">Send an Email →</a></div></div></section><footer class=\"pb-footer\"><div class=\"pb-wrap\"><p>© 2026 Cystar. All rights reserved.</p></div></footer></body>",
+    "css": "* { box-sizing: border-box; } body {margin: 0;}*{box-sizing:border-box;}body{margin-top:0px;margin-right:0px;margin-bottom:0px;margin-left:0px;font-family:Inter, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif;color:rgb(15, 23, 42);background-image:initial;background-position-x:initial;background-position-y:initial;background-size:initial;background-repeat:initial;background-attachment:initial;background-origin:initial;background-clip:initial;background-color:rgb(255, 255, 255);line-height:1.6;}a{text-decoration-line:none;text-decoration-thickness:initial;text-decoration-style:initial;text-decoration-color:initial;}.pb-wrap{max-width:1140px;margin-top:0px;margin-right:auto;margin-bottom:0px;margin-left:auto;padding-top:0px;padding-right:24px;padding-bottom:0px;padding-left:24px;}.pb-hero{padding-top:100px;padding-right:0px;padding-bottom:100px;padding-left:0px;background-image:linear-gradient(135deg, rgba(15, 23, 42, 0.82), rgba(37, 99, 235, 0.72)), url(\"https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=1600&q=80\");background-position-x:initial, center;background-position-y:initial, center;background-size:initial, cover;background-repeat:initial, no-repeat;background-attachment:initial, initial;background-origin:initial, initial;background-clip:initial, initial;background-color:initial;color:rgb(255, 255, 255);text-align:center;}.pb-hero-inner{max-width:780px;}.pb-pill{display:inline-block;padding-top:6px;padding-right:14px;padding-bottom:6px;padding-left:14px;border-top-left-radius:999px;border-top-right-radius:999px;border-bottom-right-radius:999px;border-bottom-left-radius:999px;background-image:initial;background-position-x:initial;background-position-y:initial;background-size:initial;background-repeat:initial;background-attachment:initial;background-origin:initial;background-clip:initial;background-color:rgba(255, 255, 255, 0.16);color:rgb(255, 255, 255);font-size:12px;font-weight:700;letter-spacing:0.8px;margin-bottom:18px;}.pb-hero h1{margin-top:0px;margin-right:0px;margin-bottom:18px;margin-left:0px;font-size:clamp(32px, 4.5vw, 52px);line-height:1.15;font-weight:800;}.pb-hero p{margin-top:0px;margin-right:auto;margin-bottom:28px;margin-left:auto;max-width:640px;font-size:18px;color:rgb(226, 232, 240);}.pb-actions{display:flex;justify-content:center;flex-wrap:wrap;row-gap:14px;column-gap:14px;}.pb-btn-primary{display:inline-block;background-image:initial;background-position-x:initial;background-position-y:initial;background-size:initial;background-repeat:initial;background-attachment:initial;background-origin:initial;background-clip:initial;background-color:rgb(37, 99, 235);color:rgb(255, 255, 255);padding-top:14px;padding-right:26px;padding-bottom:14px;padding-left:26px;border-top-left-radius:10px;border-top-right-radius:10px;border-bottom-right-radius:10px;border-bottom-left-radius:10px;font-weight:600;font-size:15px;}.pb-btn-outline{display:inline-block;background-image:initial;background-position-x:initial;background-position-y:initial;background-size:initial;background-repeat:initial;background-attachment:initial;background-origin:initial;background-clip:initial;background-color:transparent;color:rgb(255, 255, 255);border-top-width:1.5px;border-right-width:1.5px;border-bottom-width:1.5px;border-left-width:1.5px;border-top-style:solid;border-right-style:solid;border-bottom-style:solid;border-left-style:solid;border-top-color:rgba(255, 255, 255, 0.65);border-right-color:rgba(255, 255, 255, 0.65);border-bottom-color:rgba(255, 255, 255, 0.65);border-left-color:rgba(255, 255, 255, 0.65);border-image-source:none;border-image-slice:100%;border-image-width:1;border-image-outset:0;border-image-repeat:stretch;padding-top:14px;padding-right:26px;padding-bottom:14px;padding-left:26px;border-top-left-radius:10px;border-top-right-radius:10px;border-bottom-right-radius:10px;border-bottom-left-radius:10px;font-weight:600;font-size:15px;}.pb-section{padding-top:76px;padding-right:0px;padding-bottom:76px;padding-left:0px;background-image:initial;background-position-x:initial;background-position-y:initial;background-size:initial;background-repeat:initial;background-attachment:initial;background-origin:initial;background-clip:initial;background-color:rgb(255, 255, 255);}.pb-heading h2{margin-top:0px;margin-right:0px;margin-bottom:10px;margin-left:0px;font-size:34px;font-weight:800;color:rgb(15, 23, 42);}.pb-heading p{margin-top:0px;margin-right:0px;margin-bottom:0px;margin-left:0px;color:rgb(100, 116, 139);font-size:17px;}.pb-grid-2{display:grid;grid-template-columns:repeat(2, minmax(0px, 1fr));row-gap:36px;column-gap:36px;align-items:center;}.pb-card{padding-top:28px;padding-right:28px;padding-bottom:28px;padding-left:28px;border-top-width:1px;border-right-width:1px;border-bottom-width:1px;border-left-width:1px;border-top-style:solid;border-right-style:solid;border-bottom-style:solid;border-left-style:solid;border-top-color:rgb(226, 232, 240);border-right-color:rgb(226, 232, 240);border-bottom-color:rgb(226, 232, 240);border-left-color:rgb(226, 232, 240);border-image-source:none;border-image-slice:100%;border-image-width:1;border-image-outset:0;border-image-repeat:stretch;border-top-left-radius:16px;border-top-right-radius:16px;border-bottom-right-radius:16px;border-bottom-left-radius:16px;background-image:initial;background-position-x:initial;background-position-y:initial;background-size:initial;background-repeat:initial;background-attachment:initial;background-origin:initial;background-clip:initial;background-color:rgb(255, 255, 255);}.pb-card h3{margin-top:0px;margin-right:0px;margin-bottom:10px;margin-left:0px;font-size:20px;font-weight:700;color:rgb(15, 23, 42);}.pb-card p{margin-top:0px;margin-right:0px;margin-bottom:0px;margin-left:0px;color:rgb(71, 85, 105);font-size:15px;}.pb-cta h2{margin-top:0px;margin-right:0px;margin-bottom:6px;margin-left:0px;font-size:28px;font-weight:800;}.pb-cta p{margin-top:0px;margin-right:0px;margin-bottom:0px;margin-left:0px;color:rgb(191, 219, 254);font-size:16px;}.pb-footer{padding-top:32px;padding-right:0px;padding-bottom:32px;padding-left:0px;background-image:initial;background-position-x:initial;background-position-y:initial;background-size:initial;background-repeat:initial;background-attachment:initial;background-origin:initial;background-clip:initial;background-color:rgb(15, 23, 42);color:rgb(148, 163, 184);text-align:center;font-size:14px;}.pb-footer p{margin-top:0px;margin-right:0px;margin-bottom:0px;margin-left:0px;}@media (max-width: 820px){.pb-grid-2{grid-template-columns:1fr;}}",
+    "gjs_data": {
+        "dataSources": [],
+        "assets": [],
+        "styles": [
+            {
+                "selectors": [],
+                "selectorsAdd": "*",
+                "style": {
+                    "box-sizing": "border-box"
+                }
+            },
+            {
+                "selectors": [],
+                "selectorsAdd": "body",
+                "style": {
+                    "margin-top": "0px",
+                    "margin-right": "0px",
+                    "margin-bottom": "0px",
+                    "margin-left": "0px",
+                    "font-family": "Inter, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+                    "color": "rgb(15, 23, 42)",
+                    "background-image": "initial",
+                    "background-position-x": "initial",
+                    "background-position-y": "initial",
+                    "background-size": "initial",
+                    "background-repeat": "initial",
+                    "background-attachment": "initial",
+                    "background-origin": "initial",
+                    "background-clip": "initial",
+                    "background-color": "rgb(255, 255, 255)",
+                    "line-height": "1.6"
+                }
+            },
+            {
+                "selectors": [],
+                "selectorsAdd": "a",
+                "style": {
+                    "text-decoration-line": "none",
+                    "text-decoration-thickness": "initial",
+                    "text-decoration-style": "initial",
+                    "text-decoration-color": "initial"
+                }
+            },
+            {
+                "selectors": [
+                    "pb-wrap"
+                ],
+                "style": {
+                    "max-width": "1140px",
+                    "margin-top": "0px",
+                    "margin-right": "auto",
+                    "margin-bottom": "0px",
+                    "margin-left": "auto",
+                    "padding-top": "0px",
+                    "padding-right": "24px",
+                    "padding-bottom": "0px",
+                    "padding-left": "24px"
+                }
+            },
+            {
+                "selectors": [
+                    "pb-hero"
+                ],
+                "style": {
+                    "padding-top": "100px",
+                    "padding-right": "0px",
+                    "padding-bottom": "100px",
+                    "padding-left": "0px",
+                    "background-image": "linear-gradient(135deg, rgba(15, 23, 42, 0.82), rgba(37, 99, 235, 0.72)), url(\"https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=1600&q=80\")",
+                    "background-position-x": "initial, center",
+                    "background-position-y": "initial, center",
+                    "background-size": "initial, cover",
+                    "background-repeat": "initial, no-repeat",
+                    "background-attachment": "initial, initial",
+                    "background-origin": "initial, initial",
+                    "background-clip": "initial, initial",
+                    "background-color": "initial",
+                    "color": "rgb(255, 255, 255)",
+                    "text-align": "center"
+                }
+            },
+            {
+                "selectors": [
+                    "pb-hero-inner"
+                ],
+                "style": {
+                    "max-width": "780px"
+                }
+            },
+            {
+                "selectors": [
+                    "pb-pill"
+                ],
+                "style": {
+                    "display": "inline-block",
+                    "padding-top": "6px",
+                    "padding-right": "14px",
+                    "padding-bottom": "6px",
+                    "padding-left": "14px",
+                    "border-top-left-radius": "999px",
+                    "border-top-right-radius": "999px",
+                    "border-bottom-right-radius": "999px",
+                    "border-bottom-left-radius": "999px",
+                    "background-image": "initial",
+                    "background-position-x": "initial",
+                    "background-position-y": "initial",
+                    "background-size": "initial",
+                    "background-repeat": "initial",
+                    "background-attachment": "initial",
+                    "background-origin": "initial",
+                    "background-clip": "initial",
+                    "background-color": "rgba(255, 255, 255, 0.16)",
+                    "color": "rgb(255, 255, 255)",
+                    "font-size": "12px",
+                    "font-weight": "700",
+                    "letter-spacing": "0.8px",
+                    "margin-bottom": "18px"
+                }
+            },
+            {
+                "selectors": [],
+                "selectorsAdd": ".pb-hero h1",
+                "style": {
+                    "margin-top": "0px",
+                    "margin-right": "0px",
+                    "margin-bottom": "18px",
+                    "margin-left": "0px",
+                    "font-size": "clamp(32px, 4.5vw, 52px)",
+                    "line-height": "1.15",
+                    "font-weight": "800"
+                }
+            },
+            {
+                "selectors": [],
+                "selectorsAdd": ".pb-hero p",
+                "style": {
+                    "margin-top": "0px",
+                    "margin-right": "auto",
+                    "margin-bottom": "28px",
+                    "margin-left": "auto",
+                    "max-width": "640px",
+                    "font-size": "18px",
+                    "color": "rgb(226, 232, 240)"
+                }
+            },
+            {
+                "selectors": [
+                    "pb-actions"
+                ],
+                "style": {
+                    "display": "flex",
+                    "justify-content": "center",
+                    "flex-wrap": "wrap",
+                    "row-gap": "14px",
+                    "column-gap": "14px"
+                }
+            },
+            {
+                "selectors": [
+                    "pb-btn-primary"
+                ],
+                "style": {
+                    "display": "inline-block",
+                    "background-image": "initial",
+                    "background-position-x": "initial",
+                    "background-position-y": "initial",
+                    "background-size": "initial",
+                    "background-repeat": "initial",
+                    "background-attachment": "initial",
+                    "background-origin": "initial",
+                    "background-clip": "initial",
+                    "background-color": "rgb(37, 99, 235)",
+                    "color": "rgb(255, 255, 255)",
+                    "padding-top": "14px",
+                    "padding-right": "26px",
+                    "padding-bottom": "14px",
+                    "padding-left": "26px",
+                    "border-top-left-radius": "10px",
+                    "border-top-right-radius": "10px",
+                    "border-bottom-right-radius": "10px",
+                    "border-bottom-left-radius": "10px",
+                    "font-weight": "600",
+                    "font-size": "15px"
+                }
+            },
+            {
+                "selectors": [
+                    "pb-btn-outline"
+                ],
+                "style": {
+                    "display": "inline-block",
+                    "background-image": "initial",
+                    "background-position-x": "initial",
+                    "background-position-y": "initial",
+                    "background-size": "initial",
+                    "background-repeat": "initial",
+                    "background-attachment": "initial",
+                    "background-origin": "initial",
+                    "background-clip": "initial",
+                    "background-color": "transparent",
+                    "color": "rgb(255, 255, 255)",
+                    "border-top-width": "1.5px",
+                    "border-right-width": "1.5px",
+                    "border-bottom-width": "1.5px",
+                    "border-left-width": "1.5px",
+                    "border-top-style": "solid",
+                    "border-right-style": "solid",
+                    "border-bottom-style": "solid",
+                    "border-left-style": "solid",
+                    "border-top-color": "rgba(255, 255, 255, 0.65)",
+                    "border-right-color": "rgba(255, 255, 255, 0.65)",
+                    "border-bottom-color": "rgba(255, 255, 255, 0.65)",
+                    "border-left-color": "rgba(255, 255, 255, 0.65)",
+                    "border-image-source": "none",
+                    "border-image-slice": "100%",
+                    "border-image-width": "1",
+                    "border-image-outset": "0",
+                    "border-image-repeat": "stretch",
+                    "padding-top": "14px",
+                    "padding-right": "26px",
+                    "padding-bottom": "14px",
+                    "padding-left": "26px",
+                    "border-top-left-radius": "10px",
+                    "border-top-right-radius": "10px",
+                    "border-bottom-right-radius": "10px",
+                    "border-bottom-left-radius": "10px",
+                    "font-weight": "600",
+                    "font-size": "15px"
+                }
+            },
+            {
+                "selectors": [
+                    "pb-section"
+                ],
+                "style": {
+                    "padding-top": "76px",
+                    "padding-right": "0px",
+                    "padding-bottom": "76px",
+                    "padding-left": "0px",
+                    "background-image": "initial",
+                    "background-position-x": "initial",
+                    "background-position-y": "initial",
+                    "background-size": "initial",
+                    "background-repeat": "initial",
+                    "background-attachment": "initial",
+                    "background-origin": "initial",
+                    "background-clip": "initial",
+                    "background-color": "rgb(255, 255, 255)"
+                }
+            },
+            {
+                "selectors": [
+                    "pb-section-alt"
+                ],
+                "style": {
+                    "padding-top": "76px",
+                    "padding-right": "0px",
+                    "padding-bottom": "76px",
+                    "padding-left": "0px",
+                    "background-image": "initial",
+                    "background-position-x": "initial",
+                    "background-position-y": "initial",
+                    "background-size": "initial",
+                    "background-repeat": "initial",
+                    "background-attachment": "initial",
+                    "background-origin": "initial",
+                    "background-clip": "initial",
+                    "background-color": "rgb(248, 250, 252)"
+                }
+            },
+            {
+                "selectors": [
+                    "pb-heading"
+                ],
+                "style": {
+                    "text-align": "center",
+                    "max-width": "660px",
+                    "margin-top": "0px",
+                    "margin-right": "auto",
+                    "margin-bottom": "44px",
+                    "margin-left": "auto"
+                }
+            },
+            {
+                "selectors": [],
+                "selectorsAdd": ".pb-heading h2",
+                "style": {
+                    "margin-top": "0px",
+                    "margin-right": "0px",
+                    "margin-bottom": "10px",
+                    "margin-left": "0px",
+                    "font-size": "34px",
+                    "font-weight": "800",
+                    "color": "rgb(15, 23, 42)"
+                }
+            },
+            {
+                "selectors": [],
+                "selectorsAdd": ".pb-heading p",
+                "style": {
+                    "margin-top": "0px",
+                    "margin-right": "0px",
+                    "margin-bottom": "0px",
+                    "margin-left": "0px",
+                    "color": "rgb(100, 116, 139)",
+                    "font-size": "17px"
+                }
+            },
+            {
+                "selectors": [
+                    "pb-grid-3"
+                ],
+                "style": {
+                    "display": "grid",
+                    "grid-template-columns": "repeat(3, minmax(0px, 1fr))",
+                    "row-gap": "24px",
+                    "column-gap": "24px"
+                }
+            },
+            {
+                "selectors": [
+                    "pb-grid-2"
+                ],
+                "style": {
+                    "display": "grid",
+                    "grid-template-columns": "repeat(2, minmax(0px, 1fr))",
+                    "row-gap": "36px",
+                    "column-gap": "36px",
+                    "align-items": "center"
+                }
+            },
+            {
+                "selectors": [
+                    "pb-stats"
+                ],
+                "style": {
+                    "display": "grid",
+                    "grid-template-columns": "repeat(4, minmax(0px, 1fr))",
+                    "row-gap": "20px",
+                    "column-gap": "20px",
+                    "text-align": "center"
+                }
+            },
+            {
+                "selectors": [
+                    "pb-stat-num"
+                ],
+                "style": {
+                    "font-size": "36px",
+                    "font-weight": "800",
+                    "color": "rgb(37, 99, 235)",
+                    "margin-top": "0px",
+                    "margin-right": "0px",
+                    "margin-bottom": "4px",
+                    "margin-left": "0px"
+                }
+            },
+            {
+                "selectors": [
+                    "pb-stat-lbl"
+                ],
+                "style": {
+                    "font-size": "14px",
+                    "color": "rgb(100, 116, 139)",
+                    "margin-top": "0px",
+                    "margin-right": "0px",
+                    "margin-bottom": "0px",
+                    "margin-left": "0px"
+                }
+            },
+            {
+                "selectors": [
+                    "pb-card"
+                ],
+                "style": {
+                    "padding-top": "28px",
+                    "padding-right": "28px",
+                    "padding-bottom": "28px",
+                    "padding-left": "28px",
+                    "border-top-width": "1px",
+                    "border-right-width": "1px",
+                    "border-bottom-width": "1px",
+                    "border-left-width": "1px",
+                    "border-top-style": "solid",
+                    "border-right-style": "solid",
+                    "border-bottom-style": "solid",
+                    "border-left-style": "solid",
+                    "border-top-color": "rgb(226, 232, 240)",
+                    "border-right-color": "rgb(226, 232, 240)",
+                    "border-bottom-color": "rgb(226, 232, 240)",
+                    "border-left-color": "rgb(226, 232, 240)",
+                    "border-image-source": "none",
+                    "border-image-slice": "100%",
+                    "border-image-width": "1",
+                    "border-image-outset": "0",
+                    "border-image-repeat": "stretch",
+                    "border-top-left-radius": "16px",
+                    "border-top-right-radius": "16px",
+                    "border-bottom-right-radius": "16px",
+                    "border-bottom-left-radius": "16px",
+                    "background-image": "initial",
+                    "background-position-x": "initial",
+                    "background-position-y": "initial",
+                    "background-size": "initial",
+                    "background-repeat": "initial",
+                    "background-attachment": "initial",
+                    "background-origin": "initial",
+                    "background-clip": "initial",
+                    "background-color": "rgb(255, 255, 255)"
+                }
+            },
+            {
+                "selectors": [],
+                "selectorsAdd": ".pb-card h3",
+                "style": {
+                    "margin-top": "0px",
+                    "margin-right": "0px",
+                    "margin-bottom": "10px",
+                    "margin-left": "0px",
+                    "font-size": "20px",
+                    "font-weight": "700",
+                    "color": "rgb(15, 23, 42)"
+                }
+            },
+            {
+                "selectors": [],
+                "selectorsAdd": ".pb-card p",
+                "style": {
+                    "margin-top": "0px",
+                    "margin-right": "0px",
+                    "margin-bottom": "0px",
+                    "margin-left": "0px",
+                    "color": "rgb(71, 85, 105)",
+                    "font-size": "15px"
+                }
+            },
+            {
+                "selectors": [
+                    "pb-cta"
+                ],
+                "style": {
+                    "padding-top": "64px",
+                    "padding-right": "0px",
+                    "padding-bottom": "64px",
+                    "padding-left": "0px",
+                    "background-image": "initial",
+                    "background-position-x": "initial",
+                    "background-position-y": "initial",
+                    "background-size": "initial",
+                    "background-repeat": "initial",
+                    "background-attachment": "initial",
+                    "background-origin": "initial",
+                    "background-clip": "initial",
+                    "background-color": "rgb(30, 58, 138)",
+                    "color": "rgb(255, 255, 255)"
+                }
+            },
+            {
+                "selectors": [
+                    "pb-cta-inner"
+                ],
+                "style": {
+                    "display": "flex",
+                    "align-items": "center",
+                    "justify-content": "space-between",
+                    "row-gap": "24px",
+                    "column-gap": "24px",
+                    "flex-wrap": "wrap"
+                }
+            },
+            {
+                "selectors": [],
+                "selectorsAdd": ".pb-cta h2",
+                "style": {
+                    "margin-top": "0px",
+                    "margin-right": "0px",
+                    "margin-bottom": "6px",
+                    "margin-left": "0px",
+                    "font-size": "28px",
+                    "font-weight": "800"
+                }
+            },
+            {
+                "selectors": [],
+                "selectorsAdd": ".pb-cta p",
+                "style": {
+                    "margin-top": "0px",
+                    "margin-right": "0px",
+                    "margin-bottom": "0px",
+                    "margin-left": "0px",
+                    "color": "rgb(191, 219, 254)",
+                    "font-size": "16px"
+                }
+            },
+            {
+                "selectors": [
+                    "pb-btn-light"
+                ],
+                "style": {
+                    "display": "inline-block",
+                    "background-image": "initial",
+                    "background-position-x": "initial",
+                    "background-position-y": "initial",
+                    "background-size": "initial",
+                    "background-repeat": "initial",
+                    "background-attachment": "initial",
+                    "background-origin": "initial",
+                    "background-clip": "initial",
+                    "background-color": "rgb(255, 255, 255)",
+                    "color": "rgb(30, 58, 138)",
+                    "padding-top": "14px",
+                    "padding-right": "24px",
+                    "padding-bottom": "14px",
+                    "padding-left": "24px",
+                    "border-top-left-radius": "10px",
+                    "border-top-right-radius": "10px",
+                    "border-bottom-right-radius": "10px",
+                    "border-bottom-left-radius": "10px",
+                    "font-weight": "700",
+                    "font-size": "15px"
+                }
+            },
+            {
+                "selectors": [
+                    "pb-footer"
+                ],
+                "style": {
+                    "padding-top": "32px",
+                    "padding-right": "0px",
+                    "padding-bottom": "32px",
+                    "padding-left": "0px",
+                    "background-image": "initial",
+                    "background-position-x": "initial",
+                    "background-position-y": "initial",
+                    "background-size": "initial",
+                    "background-repeat": "initial",
+                    "background-attachment": "initial",
+                    "background-origin": "initial",
+                    "background-clip": "initial",
+                    "background-color": "rgb(15, 23, 42)",
+                    "color": "rgb(148, 163, 184)",
+                    "text-align": "center",
+                    "font-size": "14px"
+                }
+            },
+            {
+                "selectors": [],
+                "selectorsAdd": ".pb-footer p",
+                "style": {
+                    "margin-top": "0px",
+                    "margin-right": "0px",
+                    "margin-bottom": "0px",
+                    "margin-left": "0px"
+                }
+            },
+            {
+                "selectors": [
+                    "pb-grid-3"
+                ],
+                "style": {
+                    "grid-template-columns": "1fr"
+                },
+                "mediaText": "(max-width: 820px)",
+                "atRuleType": "media"
+            },
+            {
+                "selectors": [
+                    "pb-grid-2"
+                ],
+                "style": {
+                    "grid-template-columns": "1fr"
+                },
+                "mediaText": "(max-width: 820px)",
+                "atRuleType": "media"
+            },
+            {
+                "selectors": [
+                    "pb-stats"
+                ],
+                "style": {
+                    "grid-template-columns": "1fr"
+                },
+                "mediaText": "(max-width: 820px)",
+                "atRuleType": "media"
+            }
+        ],
+        "pages": [
+            {
+                "frames": [
+                    {
+                        "component": {
+                            "type": "wrapper",
+                            "stylable": [
+                                "background",
+                                "background-color",
+                                "background-image",
+                                "background-repeat",
+                                "background-attachment",
+                                "background-position",
+                                "background-size"
+                            ],
+                            "components": [
+                                {
+                                    "tagName": "section",
+                                    "classes": [
+                                        "pb-hero"
+                                    ],
+                                    "attributes": {
+                                        "data-aos": "fade-in"
+                                    },
+                                    "components": [
+                                        {
+                                            "classes": [
+                                                "pb-wrap",
+                                                "pb-hero-inner"
+                                            ],
+                                            "components": [
+                                                {
+                                                    "tagName": "span",
+                                                    "type": "text",
+                                                    "classes": [
+                                                        "pb-pill"
+                                                    ],
+                                                    "components": [
+                                                        {
+                                                            "type": "textnode",
+                                                            "content": "CYSTAR"
+                                                        }
+                                                    ]
+                                                },
+                                                {
+                                                    "tagName": "h1",
+                                                    "type": "text",
+                                                    "attributes": {
+                                                        "id": "i2cws"
+                                                    },
+                                                    "components": [
+                                                        {
+                                                            "type": "textnode",
+                                                            "content": "Build Modern Experiences Faster"
+                                                        }
+                                                    ]
+                                                },
+                                                {
+                                                    "tagName": "p",
+                                                    "type": "text",
+                                                    "components": [
+                                                        {
+                                                            "type": "textnode",
+                                                            "content": "Click this section and use \"BG Image\" in the top bar to swap the background photo anytime."
+                                                        }
+                                                    ]
+                                                },
+                                                {
+                                                    "classes": [
+                                                        "pb-actions"
+                                                    ],
+                                                    "components": [
+                                                        {
+                                                            "type": "link",
+                                                            "classes": [
+                                                                "pb-btn-primary"
+                                                            ],
+                                                            "attributes": {
+                                                                "href": "#"
+                                                            },
+                                                            "components": [
+                                                                {
+                                                                    "type": "textnode",
+                                                                    "content": "Get Started"
+                                                                }
+                                                            ]
+                                                        },
+                                                        {
+                                                            "type": "link",
+                                                            "classes": [
+                                                                "pb-btn-outline"
+                                                            ],
+                                                            "attributes": {
+                                                                "href": "#"
+                                                            },
+                                                            "components": [
+                                                                {
+                                                                    "type": "textnode",
+                                                                    "content": "Learn More"
+                                                                }
+                                                            ]
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    ]
+                                },
+                                {
+                                    "tagName": "section",
+                                    "classes": [
+                                        "pb-section"
+                                    ],
+                                    "components": [
+                                        {
+                                            "classes": [
+                                                "pb-wrap",
+                                                "pb-grid-2"
+                                            ],
+                                            "components": [
+                                                {
+                                                    "attributes": {
+                                                        "data-aos": "fade-right"
+                                                    },
+                                                    "components": [
+                                                        {
+                                                            "tagName": "h2",
+                                                            "type": "text",
+                                                            "attributes": {
+                                                                "id": "iud8f"
+                                                            },
+                                                            "components": [
+                                                                {
+                                                                    "type": "textnode",
+                                                                    "content": "Get in Touch"
+                                                                }
+                                                            ]
+                                                        },
+                                                        {
+                                                            "tagName": "p",
+                                                            "type": "text",
+                                                            "attributes": {
+                                                                "id": "icfp9"
+                                                            },
+                                                            "components": [
+                                                                {
+                                                                    "type": "textnode",
+                                                                    "content": "Reach out to the Cystar team for consultations, support, or partnerships."
+                                                                }
+                                                            ]
+                                                        },
+                                                        {
+                                                            "tagName": "p",
+                                                            "type": "text",
+                                                            "attributes": {
+                                                                "id": "itwvy"
+                                                            },
+                                                            "components": [
+                                                                {
+                                                                    "tagName": "strong",
+                                                                    "type": "text",
+                                                                    "components": [
+                                                                        {
+                                                                            "type": "textnode",
+                                                                            "content": "Email:"
+                                                                        }
+                                                                    ]
+                                                                },
+                                                                {
+                                                                    "type": "textnode",
+                                                                    "content": " hello@cystar.com"
+                                                                }
+                                                            ]
+                                                        },
+                                                        {
+                                                            "tagName": "p",
+                                                            "type": "text",
+                                                            "attributes": {
+                                                                "id": "imxcx"
+                                                            },
+                                                            "components": [
+                                                                {
+                                                                    "tagName": "strong",
+                                                                    "type": "text",
+                                                                    "components": [
+                                                                        {
+                                                                            "type": "textnode",
+                                                                            "content": "Phone:"
+                                                                        }
+                                                                    ]
+                                                                },
+                                                                {
+                                                                    "type": "textnode",
+                                                                    "content": " +1 (800) 555-0199"
+                                                                }
+                                                            ]
+                                                        },
+                                                        {
+                                                            "tagName": "p",
+                                                            "type": "text",
+                                                            "attributes": {
+                                                                "id": "i5ct8"
+                                                            },
+                                                            "components": [
+                                                                {
+                                                                    "tagName": "strong",
+                                                                    "type": "text",
+                                                                    "components": [
+                                                                        {
+                                                                            "type": "textnode",
+                                                                            "content": "Office:"
+                                                                        }
+                                                                    ]
+                                                                },
+                                                                {
+                                                                    "type": "textnode",
+                                                                    "content": " Innovation Park, Suite 400"
+                                                                }
+                                                            ]
+                                                        }
+                                                    ]
+                                                },
+                                                {
+                                                    "classes": [
+                                                        "pb-card"
+                                                    ],
+                                                    "attributes": {
+                                                        "data-aos": "fade-left"
+                                                    },
+                                                    "components": [
+                                                        {
+                                                            "tagName": "h3",
+                                                            "type": "text",
+                                                            "components": [
+                                                                {
+                                                                    "type": "textnode",
+                                                                    "content": "Start a Conversation"
+                                                                }
+                                                            ]
+                                                        },
+                                                        {
+                                                            "tagName": "p",
+                                                            "type": "text",
+                                                            "attributes": {
+                                                                "id": "i03dl"
+                                                            },
+                                                            "components": [
+                                                                {
+                                                                    "type": "textnode",
+                                                                    "content": "Click the button below to schedule a call or email our team directly."
+                                                                }
+                                                            ]
+                                                        },
+                                                        {
+                                                            "type": "link",
+                                                            "classes": [
+                                                                "pb-btn-primary"
+                                                            ],
+                                                            "attributes": {
+                                                                "href": "mailto:hello@cystar.com"
+                                                            },
+                                                            "components": [
+                                                                {
+                                                                    "type": "textnode",
+                                                                    "content": "Send an Email →"
+                                                                }
+                                                            ]
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    ]
+                                },
+                                {
+                                    "tagName": "footer",
+                                    "classes": [
+                                        "pb-footer"
+                                    ],
+                                    "components": [
+                                        {
+                                            "classes": [
+                                                "pb-wrap"
+                                            ],
+                                            "components": [
+                                                {
+                                                    "tagName": "p",
+                                                    "type": "text",
+                                                    "components": [
+                                                        {
+                                                            "type": "textnode",
+                                                            "content": "© 2026 Cystar. All rights reserved."
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    ]
+                                }
+                            ],
+                            "head": {
+                                "type": "head"
+                            },
+                            "docEl": {
+                                "tagName": "html"
+                            }
+                        },
+                        "id": "4R5YU3E6iuAh7h6b"
+                    }
+                ],
+                "type": "main",
+                "id": "7rDjkhrfkmGAULza"
+            }
+        ],
+        "symbols": []
+    }
+}

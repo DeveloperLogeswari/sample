@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CyStar IIT Madras — CMS Architecture, Handover, Newsletter & Security Blueprint</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            padding: 36px 24px 64px;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: #f4f6fb;
+            color: #111827;
+            line-height: 1.65;
+            -webkit-font-smoothing: antialiased;
+        }
+        .toolbar {
+            max-width: 920px;
+            margin: 0 auto 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+        .btn-print {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 20px;
+            border-radius: 9px;
+            border: none;
+            background: #1e1b4b;
+            color: #ffffff;
+            font-family: inherit;
+            font-size: 13.5px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .btn-print:hover { background: #4f46e5; }
+        .doc {
+            max-width: 920px;
+            margin: 0 auto;
+            background: #ffffff;
+            border: 1px solid #dde2f4;
+            border-radius: 16px;
+            padding: 48px 54px;
+            box-shadow: 0 12px 32px rgba(30, 27, 75, 0.06);
+        }
+        .doc-header {
+            border-bottom: 2px solid #1e1b4b;
+            padding-bottom: 24px;
+            margin-bottom: 32px;
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 20px;
+        }
+        .doc-kicker {
+            display: inline-block;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: #4f46e5;
+            background: #eef2ff;
+            padding: 4px 10px;
+            border-radius: 999px;
+            margin-bottom: 10px;
+        }
+        h1 {
+            font-family: 'Space Grotesk', 'Inter', sans-serif;
+            margin: 0 0 8px;
+            font-size: 28px;
+            line-height: 1.18;
+            color: #1e1b4b;
+            letter-spacing: -0.025em;
+        }
+        .doc-meta {
+            font-size: 13px;
+            color: #64748b;
+            margin: 0;
+        }
+        h2 {
+            font-family: 'Space Grotesk', 'Inter', sans-serif;
+            margin: 34px 0 12px;
+            font-size: 20px;
+            color: #1e1b4b;
+            padding-bottom: 6px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        h3 {
+            margin: 20px 0 8px;
+            font-size: 15.5px;
+            color: #0f172a;
+        }
+        p { margin: 0 0 12px; font-size: 14.5px; color: #1f2937; }
+        ul, ol { margin: 0 0 14px; padding-left: 22px; font-size: 14.5px; color: #1f2937; }
+        li { margin-bottom: 6px; }
+        code {
+            font-family: ui-monospace, Menlo, Consolas, monospace;
+            font-size: 12.5px;
+            background: #f1f5f9;
+            color: #312e81;
+            padding: 2px 6px;
+            border-radius: 4px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 14px 0 20px;
+            font-size: 13.5px;
+        }
+        th, td {
+            border: 1px solid #e2e8f0;
+            padding: 10px 12px;
+            text-align: left;
+            vertical-align: top;
+        }
+        th {
+            background: #f8f9fc;
+            color: #1e1b4b;
+            font-weight: 700;
+            font-size: 12.5px;
+        }
+        .callout {
+            padding: 14px 18px;
+            border-radius: 10px;
+            background: #fffbeb;
+            border: 1px solid #fde68a;
+            border-left: 4px solid #d97706;
+            color: #78350f;
+            font-size: 13.5px;
+            margin: 16px 0 20px;
+        }
+        .callout-info {
+            background: #eef2ff;
+            border-color: #c7d2fe;
+            border-left-color: #4f46e5;
+            color: #1e1b4b;
+        }
+        .badge-high { color: #b91c1c; font-weight: 700; }
+        .badge-med  { color: #b45309; font-weight: 700; }
+        .badge-low  { color: #047857; font-weight: 700; }
+        .flow-box {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+            padding: 14px 16px;
+            background: #f8f9fc;
+            border: 1px solid #dde2f4;
+            border-radius: 10px;
+            margin: 12px 0 18px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #1e1b4b;
+        }
+        .flow-step {
+            padding: 6px 12px;
+            background: #ffffff;
+            border: 1px solid #c7d2fe;
+            border-radius: 7px;
+        }
+        .flow-arr { color: #4f46e5; font-weight: 800; }
+        .doc-footer {
+            margin-top: 36px;
+            padding-top: 16px;
+            border-top: 1px solid #e2e8f0;
+            font-size: 12px;
+            color: #64748b;
+            display: flex;
+            justify-content: space-between;
+        }
+        @media print {
+            body { background: #ffffff; padding: 0; }
+            .toolbar { display: none !important; }
+            .doc { box-shadow: none; border: none; padding: 0; max-width: 100%; }
+            h2 { page-break-after: avoid; }
+            table, tr, .callout { page-break-inside: avoid; }
+        }
+    </style>
+</head>
+<body>
+    <div class="toolbar">
+        <span style="font-size:13px;color:#475569;font-weight:600;">CyStar IIT Madras &mdash; Project Documentation</span>
+        <button type="button" class="btn-print" onclick="window.print()">&#128424; Download / Save as PDF</button>
+    </div>
+
+    <article class="doc">
+        <header class="doc-header">
+            <div>
+                <span class="doc-kicker">Technical Blueprint &amp; Handover Plan</span>
+                <h1>CyStar IIT Madras &mdash; Website Architecture, Newsletter &amp; Security Plan</h1>
+                <p class="doc-meta">Centre for Cybersecurity, Trust and Reliability (CyStar) &middot; Flat-File PHP CMS &amp; Visual Page Builder</p>
+            </div>
+        </header>
+
+        <p>This document outlines how we will build the remaining pages of the <strong>CyStar (<code>cystar.iitm.ac.in</code>)</strong> website, enable non-technical CyStar staff to easily design and animate future pages after project handover, integrate a <strong>Newsletter System (Bulk + Individual emails)</strong>, and <strong>harden the platform against cyberattacks</strong> before production launch.</p>
+
+        <h2>1. How We Will Build the Rest of the Pages</h2>
+        <p>Instead of repeating the header and footer in every page file, we use a modular flat-file PHP architecture where global navigation lives in one shared layout and every page has its own lightweight JSON file.</p>
+
+        <div class="flow-box">
+            <span class="flow-step">Shared Header, Menu &amp; Footer</span>
+            <span class="flow-arr">&rarr;</span>
+            <span class="flow-step">Page Engine (<code>index.php</code>)</span>
+            <span class="flow-arr">&larr;</span>
+            <span class="flow-step"><code>data/pages/{slug}.json</code></span>
+            <span class="flow-arr">&rarr;</span>
+            <span class="flow-step">Live Clean URL (<code>/research</code>, <code>/events</code>)</span>
+        </div>
+
+        <table>
+            <thead>
+                <tr>
+                    <th style="width:20%;">Phase</th>
+                    <th style="width:32%;">Pages / Modules</th>
+                    <th>Key Features &amp; Purpose</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>Phase 1</strong><br>Global Shell</td>
+                    <td>Shared Header, Light Bento Menu &amp; Footer</td>
+                    <td>Edit navigation links, logo, or footer contact details <strong>once</strong> and every page updates automatically.</td>
+                </tr>
+                <tr>
+                    <td><strong>Phase 2</strong><br>Core Pages</td>
+                    <td><code>home</code>, <code>about</code>, <code>research</code>, <code>education</code>, <code>partnerships</code></td>
+                    <td>Custom hero variants, research focus areas, structured academic highlights, smooth scroll reveals.</td>
+                </tr>
+                <tr>
+                    <td><strong>Phase 3</strong><br>Dynamic Listings</td>
+                    <td><code>news</code>, <code>events</code>, <code>people</code>, <code>visiting</code>, <code>announcements</code></td>
+                    <td>Filterable News &amp; Events listings, Faculty/Researcher profile cards, and category tags.</td>
+                </tr>
+                <tr>
+                    <td><strong>Phase 4</strong><br>Engagement</td>
+                    <td><code>subscribe</code>, <code>contact</code>, <code>giving</code></td>
+                    <td>Newsletter opt-in modal/form with double verification, inquiry links, and bot protection.</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <h2>2. Different Animations Per Page &amp; Easy Future Page Design</h2>
+        <p>After project handover, CyStar staff can create new pages (e.g., future Winter Schools, Hackathons, Conferences, or Announcements) without writing code:</p>
+        <ol>
+            <li><strong>1-Click Page Creation:</strong> Log into <code>/admin/</code>, click <strong>+ New Page</strong>, enter a title, and the Visual Builder opens automatically with a clean slug URL (e.g., <code>/winter-school-2027</code>).</li>
+            <li><strong>Templates &amp; Instant Sections:</strong> Pick a starter template or click <strong>+ Add Section</strong> from the left sidebar to add Hero Banners, Parallax Banners, 2/3-Column Grids, Split Media, Stats, CTAs, or Contact sections.</li>
+            <li><strong>Full Visual Customization:</strong>
+                <ul>
+                    <li><strong>Resize Columns &amp; Rows:</strong> Drag resize handles directly on the canvas or choose column ratios (<code>50/50</code>, <code>62/38</code>, <code>33/33/33</code>) under <strong>Style &rarr; Columns &amp; Rows Size</strong>.</li>
+                    <li><strong>Images &amp; Background Photos:</strong> Double-click any photo to upload from PC, or click <strong>BG Image</strong> to swap any section background.</li>
+                    <li><strong>SVG Icons:</strong> Click any icon &rarr; click <strong>SVG</strong> to pick from 18 built-in icons, upload an <code>.svg</code> file, or paste custom SVG markup.</li>
+                </ul>
+            </li>
+            <li><strong>Unique Animations Per Page (<code>Motion</code> Tab):</strong> Each section, card, or image can independently choose its own <strong>Scroll Entrance</strong> (<em>Fade Up, Slide Left/Right, Zoom In, 3D Flip</em>), <strong>Delay &amp; Speed</strong>, <strong>Hover Effect</strong> (<em>Lift, Zoom, Glow</em>), and <strong>Parallax Mode</strong> (<em>Fixed BG Parallax, Inner-Image Pan, 3D Fan-Out</em>). For example, an Events page can use dynamic parallax &amp; zoom reveals while a Research page uses subtle, minimal fade-ups.</li>
+            <li><strong>Instant Revision Backups:</strong> Every <strong>Save &amp; Publish</strong> automatically saves a timestamped backup (last 5 versions per page) so any mistake can be restored in one click.</li>
+        </ol>
+
+        <h2>3. Newsletter System (Website Subscribe + Bulk &amp; Individual Emails)</h2>
+        <div class="flow-box">
+            <span class="flow-step">Visitor Subscribes</span>
+            <span class="flow-arr">&rarr;</span>
+            <span class="flow-step">Double Opt-In Email</span>
+            <span class="flow-arr">&rarr;</span>
+            <span class="flow-step">Verified Subscribers List</span>
+            <span class="flow-arr">&rarr;</span>
+            <span class="flow-step">Admin Sends Bulk or 1-to-1 via SMTP</span>
+        </div>
+
+        <ul>
+            <li><strong>Website Subscription:</strong> Clicking <strong>Subscribe</strong> opens a form for Name, Email, and optional Topic (<em>News, Events, Schools/Workshops</em>). A verification email confirms the address (Double Opt-In) and assigns a unique 1-click Unsubscribe token.</li>
+            <li><strong>Bulk Newsletter Campaigns:</strong> Inside the Admin Dashboard (<strong>Newsletter</strong> tab), staff compose a subject + formatted HTML newsletter, choose <strong>All Verified Subscribers</strong> (or a filtered topic), and send in throttled batches (25&ndash;50 emails per batch) so the server never times out.</li>
+            <li><strong>Individual Subscriber Emails:</strong> From the Subscribers list, staff can click any individual subscriber &rarr; <strong>Send Email</strong> to send a personalized 1-to-1 message (e.g., event invitation or follow-up), with delivery logs saved automatically.</li>
+            <li><strong>Reliable Email Delivery:</strong> Uses <strong>PHPMailer + Authenticated SMTP</strong> (IIT Madras SMTP relay, or Brevo / Amazon SES / Mailgun) instead of raw PHP <code>mail()</code> so emails land in the Primary Inbox instead of Spam. Also includes <strong>Export to CSV</strong>.</li>
+        </ul>
+
+        <h2>4. Security Analysis &mdash; How Secure Is It &amp; How We Prevent Hacks</h2>
+
+        <div class="callout callout-info">
+            <strong>Built-in Architectural Advantages:</strong> Because this CMS uses flat JSON files instead of MySQL and avoids WordPress plugins, it has <strong>zero SQL Injection risk</strong> and <strong>zero WordPress plugin vulnerabilities</strong> &mdash; eliminating the two most common causes of academic/institutional website hacks.
+        </div>
+
+        <div class="callout">
+            <strong>Pre-Launch Notice:</strong> The current build is configured for local XAMPP testing. All 7 hardening measures below should be applied before deploying to a live public server.
+        </div>
+
+        <table>
+            <thead>
+                <tr>
+                    <th style="width:24%;">How Attackers Try to Hack</th>
+                    <th style="width:14%;">Current Risk</th>
+                    <th>Preventive Measure Before Going Live</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>1. Brute-Force Login</strong><br>Guessing admin passwords on <code>admin/login.php</code></td>
+                    <td><span class="badge-high">High</span><br>(demo password)</td>
+                    <td>Replace plain-text password with <code>password_hash()</code> (Argon2id/Bcrypt) + <code>password_verify()</code>, enforce strong passwords, add <strong>IP lockout (15 min after 5 failed tries)</strong>, and force HTTPS-only <code>HttpOnly</code> + <code>SameSite=Strict</code> session cookies.</td>
+                </tr>
+                <tr>
+                    <td><strong>2. Malicious File Upload</strong><br>Uploading PHP web shells or JS inside <code>.svg</code> via <code>upload-image.php</code></td>
+                    <td><span class="badge-high">High</span></td>
+                    <td>Add <code>uploads/.htaccess</code> with <code>php_flag engine off</code> so scripts can never execute in <code>/uploads/</code>; validate real MIME types using <code>finfo_file()</code> + <code>getimagesize()</code>; enforce 5 MB max size; strip <code>&lt;script&gt;</code> and <code>on*=</code> event attributes from uploaded <code>.svg</code> files.</td>
+                </tr>
+                <tr>
+                    <td><strong>3. CSRF Attacks</strong><br>Tricking a logged-in admin into deleting/modifying a page or sending a campaign</td>
+                    <td><span class="badge-med">Medium</span></td>
+                    <td>Require a cryptographically random <code>$_SESSION['csrf_token']</code> verified with <code>hash_equals()</code> on every admin POST form and JSON API endpoint (<code>save-page.php</code>, <code>upload-image.php</code>, delete, newsletter send).</td>
+                </tr>
+                <tr>
+                    <td><strong>4. Stored XSS &amp; Session Hijacking</strong><br>Injecting malicious scripts via forms or stolen cookies</td>
+                    <td><span class="badge-med">Medium</span></td>
+                    <td>Restrict <code>/admin/</code> by HTTPS + optional IITM VPN/IP allowlist or 2FA; strictly validate &amp; escape all public inputs (<code>filter_var</code>, <code>htmlspecialchars</code>); add HTTP security headers (<code>X-Content-Type-Options</code>, <code>X-Frame-Options</code>, <code>Referrer-Policy</code>, CSP).</td>
+                </tr>
+                <tr>
+                    <td><strong>5. Direct Data / Subscriber Scraping</strong><br>Opening <code>/data/subscribers.json</code> directly in browser</td>
+                    <td><span class="badge-low">Low&ndash;Med</span></td>
+                    <td>Verify <code>data/.htaccess</code> returns <strong>403 Forbidden</strong> on Apache, or move <code>/data/</code> <strong>outside <code>public_html</code></strong> so raw JSON and subscriber emails are physically unreachable via HTTP.</td>
+                </tr>
+                <tr>
+                    <td><strong>6. Newsletter Bot Spam &amp; Spoofing</strong><br>Bots flooding Subscribe or spoofing <code>@cystar.iitm.ac.in</code></td>
+                    <td><span class="badge-high">High</span><br>(when live)</td>
+                    <td>Add hidden honeypot field + IP rate limit (max 5 signups/hour/IP) + Double Opt-In confirmation. Configure <strong>SPF, DKIM, and DMARC</strong> DNS records on <code>cystar.iitm.ac.in</code>.</td>
+                </tr>
+                <tr>
+                    <td><strong>7. Server Crash / Accidental Deletion</strong></td>
+                    <td><span class="badge-med">Medium</span></td>
+                    <td>Schedule automated daily backups of <code>/data/</code> and <code>/uploads/</code> to off-server storage, alongside the built-in 5-version per-page revision history.</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <h2>5. Recommended Implementation Roadmap</h2>
+        <ol>
+            <li><strong>Step 1 &mdash; Security Hardening:</strong> Apply hashed auth + brute-force lockout, CSRF tokens, <code>uploads/.htaccess</code> + MIME/SVG sanitization, and HTTP security headers.</li>
+            <li><strong>Step 2 &mdash; Global Header &amp; Footer:</strong> Extract the shared CyStar navbar, Light Bento Menu, and footer so all future pages inherit them automatically.</li>
+            <li><strong>Step 3 &mdash; Newsletter Module:</strong> Implement public Subscribe modal + Double Opt-In + Admin Newsletter Dashboard (Bulk &amp; Individual SMTP sending + CSV export).</li>
+            <li><strong>Step 4 &mdash; Remaining Pages &amp; Handover Training:</strong> Build <code>research</code>, <code>education</code>, <code>partnerships</code>, <code>news</code>, <code>events</code>, <code>about</code>, and <code>people</code>, then deliver a short visual editor walkthrough for the CyStar team.</li>
+        </ol>
+
+        <footer class="doc-footer">
+            <span>CyStar &mdash; Centre for Cybersecurity, Trust and Reliability, IIT Madras</span>
+            <span>Architecture, Handover &amp; Security Plan</span>
+        </footer>
+    </article>
+</body>
+</html>

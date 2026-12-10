@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CyStar IIT Madras — Website Architecture Comparison &amp; Recommendation</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            padding: 36px 24px 64px;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: #f4f6fb;
+            color: #111827;
+            line-height: 1.7;
+            -webkit-font-smoothing: antialiased;
+        }
+        .toolbar {
+            max-width: 920px;
+            margin: 0 auto 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+        .btn-print {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 20px;
+            border-radius: 9px;
+            border: none;
+            background: #1e1b4b;
+            color: #ffffff;
+            font-family: inherit;
+            font-size: 13.5px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .btn-print:hover { background: #4f46e5; }
+        .doc {
+            max-width: 920px;
+            margin: 0 auto;
+            background: #ffffff;
+            border: 1px solid #dde2f4;
+            border-radius: 16px;
+            padding: 48px 54px;
+            box-shadow: 0 12px 32px rgba(30, 27, 75, 0.06);
+        }
+        .doc-header {
+            border-bottom: 2px solid #1e1b4b;
+            padding-bottom: 22px;
+            margin-bottom: 30px;
+        }
+        .kicker {
+            display: inline-block;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: #4f46e5;
+            background: #eef2ff;
+            padding: 4px 11px;
+            border-radius: 999px;
+            margin-bottom: 10px;
+        }
+        h1 {
+            font-family: 'Space Grotesk', 'Inter', sans-serif;
+            margin: 0 0 8px;
+            font-size: 28px;
+            line-height: 1.2;
+            color: #1e1b4b;
+            letter-spacing: -0.025em;
+        }
+        .subtitle {
+            margin: 0;
+            font-size: 14.5px;
+            color: #475569;
+        }
+        h2 {
+            font-family: 'Space Grotesk', 'Inter', sans-serif;
+            margin: 34px 0 14px;
+            font-size: 20px;
+            color: #1e1b4b;
+            padding-bottom: 6px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        h3 {
+            font-family: 'Space Grotesk', 'Inter', sans-serif;
+            margin: 0 0 10px;
+            font-size: 16px;
+            color: #1e1b4b;
+        }
+        p { margin: 0 0 12px; font-size: 14.5px; color: #1f2937; }
+        ul { margin: 0; padding-left: 20px; font-size: 13.8px; color: #1f2937; }
+        li { margin-bottom: 7px; }
+        .summary-box {
+            padding: 18px 22px;
+            border-radius: 12px;
+            background: #eef2ff;
+            border: 1px solid #c7d2fe;
+            border-left: 4px solid #4f46e5;
+            margin: 16px 0 24px;
+            font-size: 14.5px;
+            color: #1e1b4b;
+        }
+        .pros-cons-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin: 14px 0 24px;
+        }
+        .box-pro {
+            padding: 18px 20px;
+            border-radius: 12px;
+            background: #f0fdf4;
+            border: 1px solid #bbf7d0;
+            border-top: 3px solid #16a34a;
+        }
+        .box-con {
+            padding: 18px 20px;
+            border-radius: 12px;
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            border-top: 3px solid #dc2626;
+        }
+        .box-pro .tag {
+            display: inline-block;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: #15803d;
+            background: #dcfce7;
+            padding: 3px 9px;
+            border-radius: 999px;
+            margin-bottom: 10px;
+        }
+        .box-con .tag {
+            display: inline-block;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: #b91c1c;
+            background: #fee2e2;
+            padding: 3px 9px;
+            border-radius: 999px;
+            margin-bottom: 10px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 14px 0 22px;
+            font-size: 13.5px;
+        }
+        th, td {
+            border: 1px solid #e2e8f0;
+            padding: 11px 13px;
+            text-align: left;
+            vertical-align: top;
+        }
+        th {
+            background: #f8f9fc;
+            color: #1e1b4b;
+            font-weight: 700;
+            font-size: 12.5px;
+        }
+        .rec-pill {
+            display: inline-block;
+            font-size: 10.5px;
+            font-weight: 700;
+            color: #ffffff;
+            background: #4f46e5;
+            padding: 2px 8px;
+            border-radius: 999px;
+            margin-left: 6px;
+            vertical-align: middle;
+        }
+        .note-box {
+            padding: 16px 20px;
+            border-radius: 10px;
+            background: #f0fdfa;
+            border: 1px solid #99f6e4;
+            border-left: 4px solid #0d9488;
+            color: #134e4a;
+            font-size: 14px;
+            margin: 16px 0 20px;
+        }
+        .doc-footer {
+            margin-top: 36px;
+            padding-top: 16px;
+            border-top: 1px solid #e2e8f0;
+            font-size: 12px;
+            color: #64748b;
+            display: flex;
+            justify-content: space-between;
+        }
+        @media (max-width: 720px) {
+            .doc { padding: 28px 20px; }
+            .pros-cons-grid { grid-template-columns: 1fr; }
+        }
+        @media print {
+            body { background: #ffffff; padding: 0; }
+            .toolbar { display: none !important; }
+            .doc { box-shadow: none; border: none; padding: 0; max-width: 100%; }
+            h2 { page-break-after: avoid; }
+            table, tr, .pros-cons-grid, .summary-box, .note-box { page-break-inside: avoid; }
+        }
+    </style>
+</head>
+<body>
+    <div class="toolbar">
+        <span style="font-size:13px;color:#475569;font-weight:600;">Client Proposal &mdash; Architecture Evaluation</span>
+        <button type="button" class="btn-print" onclick="window.print()">&#128424; Download / Save as PDF</button>
+    </div>
+
+    <article class="doc">
+        <header class="doc-header">
+            <span class="kicker">Client Architecture Evaluation</span>
+            <h1>CyStar IIT Madras Website &mdash; Technology Comparison &amp; Recommendation</h1>
+            <p class="subtitle">Balanced evaluation of Flat-File PHP + JSON vs. Traditional PHP + MySQL for a Cybersecurity Research Centre.</p>
+        </header>
+
+        <div class="summary-box">
+            <strong>Executive Recommendation:</strong> While <strong>PHP + MySQL</strong> is the traditional default for general websites, our prototyping for <strong>CyStar (Centre for Cybersecurity, Trust and Reliability)</strong> showed that a <strong>Flat-File PHP + JSON architecture</strong> delivers stronger security (zero SQL Injection surface), faster page loads, and effortless visual editing for staff &mdash; while keeping 100% compatibility to add MySQL later if heavy transactional portals are ever needed.
+        </div>
+
+        <h2>1. Option A: Flat-File PHP + JSON + Visual Builder <span class="rec-pill">Recommended</span></h2>
+        <p>Every webpage is stored in its own clean, lightweight JSON file managed through a custom password-protected Admin Dashboard and drag-and-drop Visual Builder (no database server required for public pages).</p>
+
+        <div class="pros-cons-grid">
+            <div class="box-pro">
+                <span class="tag">Positives (Pros)</span>
+                <ul>
+                    <li><strong>Zero SQL Injection Risk:</strong> Without a SQL database behind public pages, the #1 web attack vector on PHP websites is completely eliminated.</li>
+                    <li><strong>No WordPress Plugin Hacks:</strong> Custom, minimal PHP codebase means no vulnerable third-party plugins or constant breaking updates.</li>
+                    <li><strong>Blazing-Fast Speed:</strong> Opening any page reads 1 small file directly in milliseconds (no database connection or query lag).</li>
+                    <li><strong>No-Code Visual Editing:</strong> CyStar staff can create pages, edit text/photos/SVGs, resize columns, and set per-page animations visually.</li>
+                    <li><strong>Effortless Backups &amp; Recovery:</strong> Every publish saves an automatic revision backup; backing up the whole website is simply copying one folder.</li>
+                    <li><strong>Lower Hosting &amp; Maintenance Cost:</strong> Runs on any standard PHP server with zero database crashes or repairs.</li>
+                </ul>
+            </div>
+            <div class="box-con">
+                <span class="tag">Negatives / Limitations (Cons)</span>
+                <ul>
+                    <li><strong>Not Built for Heavy Multi-User Apps:</strong> Not ideal if the site needs 50,000+ simultaneous user logins, e-commerce carts, or live financial transactions.</li>
+                    <li><strong>Complex Cross-Page Queries:</strong> Running multi-table relational reports (e.g., complex analytics joins) is less flexible than SQL.</li>
+                    <li><strong>Large-Scale Admin Indexing:</strong> If the site ever grows beyond 500+ pages, a lightweight index file (<code>pages-index.json</code>) and pagination should be enabled to keep the dashboard instant.</li>
+                    <li><strong>Concurrent Editing:</strong> Best suited for small-to-medium editorial teams rather than 50 editors saving the exact same page at the exact same second.</li>
+                </ul>
+            </div>
+        </div>
+
+        <h2>2. Option B: Traditional PHP + MySQL (or WordPress)</h2>
+        <p>The conventional relational database approach where page content, menus, settings, and users are stored across multiple MySQL tables and queried dynamically on every visit.</p>
+
+        <div class="pros-cons-grid">
+            <div class="box-pro">
+                <span class="tag">Positives (Pros)</span>
+                <ul>
+                    <li><strong>Strong Relational Queries:</strong> Ideal for complex filtering, search across tens of thousands of records, and structured reporting.</li>
+                    <li><strong>Handles High Multi-User Concurrency:</strong> Built for portals with thousands of registered student/faculty accounts submitting forms simultaneously.</li>
+                    <li><strong>Widely Familiar Ecosystem:</strong> Standard stack supported by most traditional hosting providers and developers.</li>
+                    <li><strong>Easy Scaling for Dynamic Modules:</strong> Well-suited for large event-registration engines, payment ledgers, or LMS platforms.</li>
+                </ul>
+            </div>
+            <div class="box-con">
+                <span class="tag">Negatives / Limitations (Cons)</span>
+                <ul>
+                    <li><strong>Higher Security Exposure:</strong> Introduces SQL Injection risks and (if using WordPress) frequent plugin/theme security vulnerabilities that require continuous patching.</li>
+                    <li><strong>Slower Without Heavy Caching:</strong> Every visitor request must connect to MySQL and run multiple database queries.</li>
+                    <li><strong>Ongoing Maintenance Burden:</strong> Requires database server administration, table repairs, credential rotation, and plugin compatibility checks.</li>
+                    <li><strong>Complex Migrations &amp; Backups:</strong> Moving or restoring the site requires exporting/importing SQL dumps and updating database configs.</li>
+                </ul>
+            </div>
+        </div>
+
+        <h2>3. Side-by-Side Comparison Summary</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th style="width:22%;">Criteria</th>
+                    <th style="width:39%;">Flat-File PHP + JSON (Recommended)</th>
+                    <th style="width:39%;">Traditional PHP + MySQL / WordPress</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>Page Load Speed</strong></td>
+                    <td><strong>Instant</strong> (reads 1 small file, zero DB overhead)</td>
+                    <td>Moderate (requires DB connection &amp; queries per visit)</td>
+                </tr>
+                <tr>
+                    <td><strong>Security Profile</strong></td>
+                    <td><strong>Higher by design</strong> (no SQLi, no WP plugin flaws)</td>
+                    <td>Requires strict SQL parameterization &amp; plugin patching</td>
+                </tr>
+                <tr>
+                    <td><strong>Post-Handover Editing</strong></td>
+                    <td><strong>Built-in Visual Builder</strong> (layouts, icons, animations)</td>
+                    <td>Depends on heavy page-builder plugins (e.g., Elementor)</td>
+                </tr>
+                <tr>
+                    <td><strong>Newsletter (Bulk + 1-to-1)</strong></td>
+                    <td>Fully supported via authenticated SMTP / IITM relay</td>
+                    <td>Fully supported via plugins or custom SMTP</td>
+                </tr>
+                <tr>
+                    <td><strong>Maintenance Effort</strong></td>
+                    <td><strong>Very Low</strong> (no database server to manage)</td>
+                    <td>Moderate to High (DB + plugin updates)</td>
+                </tr>
+                <tr>
+                    <td><strong>Best Fit For</strong></td>
+                    <td>Institutional websites, research centres, news/events, 10&ndash;500 pages</td>
+                    <td>Large student portals, e-commerce, 50,000+ user accounts</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <h2>4. Security Assurance &amp; Future-Proofing</h2>
+        <div class="note-box">
+            <strong>Zero Lock-In (Hybrid Upgrade Path):</strong> Because our platform is built on standard <strong>PHP</strong>, CyStar gets all the speed and security benefits of Flat-File JSON today &mdash; and if a future requirement ever calls for a heavy database portal (such as a large-scale student registration system), <strong>MySQL can be connected seamlessly alongside the existing website without redesigning a single page.</strong>
+        </div>
+
+        <p><strong>Pre-Launch Security Hardening Included Upon Project Confirmation:</strong></p>
+        <ul>
+            <li><strong>Server-Side Code Privacy:</strong> Visitors using Browser Inspect can only see public webpage HTML/CSS &mdash; never PHP source code, passwords, or private subscriber data.</li>
+            <li><strong>Hardened Admin Access:</strong> Cryptographically hashed passwords (<code>password_hash</code>), automatic brute-force lockout, HTTPS-only secure cookies, and CSRF token validation on every admin action.</li>
+            <li><strong>Locked Data &amp; Upload Defenses:</strong> Direct web access to raw JSON/subscriber files blocked (or placed outside <code>public_html</code>), PHP execution disabled inside <code>/uploads/</code>, and strict MIME/SVG sanitization on all uploads.</li>
+            <li><strong>Trusted Newsletter Delivery:</strong> Double Opt-In verification, anti-bot rate limiting, authenticated SMTP delivery, and SPF/DKIM/DMARC alignment.</li>
+        </ul>
+
+        <footer class="doc-footer">
+            <span>CyStar &mdash; Centre for Cybersecurity, Trust and Reliability, IIT Madras</span>
+            <span>Client Architecture Comparison</span>
+        </footer>
+    </article>
+</body>
+</html>
