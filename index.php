@@ -233,6 +233,130 @@ if (file_exists($pageFile)) {
                     if (s) { e.preventDefault(); s.focus(); }
                 }
             });
+
+            // Scroll-activated white card highlight + reading progress + interactive timeline fill & live search
+            const newsCards = Array.from(document.querySelectorAll('.cn-lead-feature, .cn-tl-item'));
+            const researchChapters = Array.from(document.querySelectorAll('.cr-chapter-open'));
+            const tocLinks = Array.from(document.querySelectorAll('.cr-toc-link'));
+            const progressBar = document.getElementById('cnProgressBar');
+            const tlFill = document.getElementById('cnTlFill');
+            const tlWrap = document.querySelector('.cn-tl-wrap');
+
+            function updateProgressBar() {
+                if (!progressBar) return;
+                const docH = document.documentElement.scrollHeight - window.innerHeight;
+                const pct = docH > 0 ? Math.min(100, Math.max(0, (window.scrollY / docH) * 100)) : 0;
+                progressBar.style.width = pct.toFixed(1) + '%';
+            }
+
+            if (researchChapters.length) {
+                function updateActiveResearchChapter() {
+                    updateProgressBar();
+                    const midY = window.innerHeight * 0.35;
+                    let active = researchChapters[0];
+                    let bestDist = Infinity;
+                    researchChapters.forEach((ch) => {
+                        if (ch.style.display === 'none') return;
+                        const rect = ch.getBoundingClientRect();
+                        const dist = Math.abs(rect.top - midY);
+                        if (rect.bottom > 100 && dist < bestDist) {
+                            bestDist = dist;
+                            active = ch;
+                        }
+                    });
+                    researchChapters.forEach((ch) => ch.classList.toggle('is-reading', ch === active));
+                    if (active && tocLinks.length) {
+                        const targetHref = '#' + active.id;
+                        tocLinks.forEach((a) => a.classList.toggle('is-active', a.getAttribute('href') === targetHref));
+                    }
+                }
+                window.addEventListener('scroll', updateActiveResearchChapter, { passive: true });
+                updateActiveResearchChapter();
+            }
+
+            if (newsCards.length) {
+                let hasScrolled = false;
+                function updateActiveNewsCard() {
+                    updateProgressBar();
+                    if (!hasScrolled) return;
+                    const midY = window.innerHeight * 0.45;
+                    let closest = null;
+                    let closestDist = Infinity;
+                    newsCards.forEach((card) => {
+                        if (card.style.display === 'none') return;
+                        const rect = card.getBoundingClientRect();
+                        const center = rect.top + rect.height / 2;
+                        const dist = Math.abs(center - midY);
+                        if (rect.bottom > 80 && rect.top < window.innerHeight - 80 && dist < closestDist) {
+                            closestDist = dist;
+                            closest = card;
+                        }
+                    });
+                    newsCards.forEach((c) => c.classList.toggle('is-active-card', c === closest));
+                    // Progressive timeline spine fill up to active card
+                    if (tlFill && tlWrap && closest && closest.classList.contains('cn-tl-item')) {
+                        const wrapRect = tlWrap.getBoundingClientRect();
+                        const cardRect = closest.getBoundingClientRect();
+                        const fillH = Math.max(0, Math.min(wrapRect.height, (cardRect.top - wrapRect.top) + 52));
+                        tlFill.style.height = fillH + 'px';
+                    } else if (tlFill && (!closest || closest.classList.contains('cn-lead-feature'))) {
+                        tlFill.style.height = '0px';
+                    }
+                }
+                window.addEventListener('scroll', () => {
+                    if (window.scrollY > 10) {
+                        hasScrolled = true;
+                        updateActiveNewsCard();
+                    } else {
+                        hasScrolled = false;
+                        if (progressBar) progressBar.style.width = '0%';
+                        if (tlFill) tlFill.style.height = '0px';
+                        newsCards.forEach((c) => c.classList.remove('is-active-card'));
+                    }
+                }, { passive: true });
+            }
+
+            // Auto-highlight CyStar pillar rows (.cy-hl-row) as you scroll down/up on Home
+            const hlRows = Array.from(document.querySelectorAll('.cy-hl-row'));
+            if (hlRows.length) {
+                function updateActiveHlRow() {
+                    const midY = window.innerHeight * 0.5;
+                    let closest = null;
+                    let closestDist = Infinity;
+                    hlRows.forEach((row) => {
+                        const rect = row.getBoundingClientRect();
+                        const center = rect.top + rect.height / 2;
+                        const dist = Math.abs(center - midY);
+                        if (rect.bottom > 100 && rect.top < window.innerHeight - 100 && dist < closestDist) {
+                            closestDist = dist;
+                            closest = row;
+                        }
+                    });
+                    hlRows.forEach((r) => r.classList.toggle('is-hl-active', r === closest));
+                }
+                window.addEventListener('scroll', updateActiveHlRow, { passive: true });
+                updateActiveHlRow();
+            }
+
+            // Instant live search on News or Research page (#cnSearchInput)
+            const cnSearch = document.getElementById('cnSearchInput');
+            const cnCountEl = document.getElementById('cnSearchCount');
+            const searchableItems = newsCards.length ? newsCards : researchChapters;
+            if (cnSearch && searchableItems.length) {
+                cnSearch.addEventListener('input', () => {
+                    const q = cnSearch.value.trim().toLowerCase();
+                    let shown = 0;
+                    searchableItems.forEach((item) => {
+                        const hay = ((item.getAttribute('data-search') || '') + ' ' + item.textContent).toLowerCase();
+                        const match = !q || hay.includes(q);
+                        item.style.display = match ? '' : 'none';
+                        if (match) shown++;
+                    });
+                    if (cnCountEl) {
+                        cnCountEl.textContent = q ? (shown + ' found') : '';
+                    }
+                });
+            }
         })();
     </script>
 </body>

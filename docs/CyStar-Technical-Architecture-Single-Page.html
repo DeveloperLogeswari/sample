@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CyStar Website — Technology Stack, Architecture &amp; WAF Compliance</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            padding: 20px 16px 40px;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: #eef2f7;
+            color: #111827;
+            line-height: 1.44;
+            -webkit-font-smoothing: antialiased;
+        }
+        .toolbar {
+            max-width: 960px; margin: 0 auto 12px;
+            display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+        }
+        .toolbar-note { font-size: 13px; font-weight: 600; color: #334155; }
+        .toolbar-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+        .btn {
+            display: inline-flex; align-items: center; gap: 8px;
+            padding: 8px 15px; border-radius: 8px;
+            border: 1px solid #cbd5e1; background: #ffffff; color: #0f172a;
+            font-family: inherit; font-size: 13px; font-weight: 700;
+            text-decoration: none; cursor: pointer; transition: all 0.15s ease;
+        }
+        .btn:hover { background: #f8fafc; border-color: #94a3b8; }
+        .btn-primary { background: #1b365d; border-color: #1b365d; color: #ffffff; }
+        .btn-primary:hover { background: #1e40af; border-color: #1e40af; }
+
+        .sheet {
+            max-width: 960px; margin: 0 auto;
+            background: #ffffff; border: 1px solid #cbd5e1; border-radius: 6px;
+            box-shadow: 0 10px 28px rgba(15, 23, 42, 0.08);
+            padding: 26px 32px 24px;
+        }
+        .doc-title {
+            margin: 0 0 4px; font-family: 'Space Grotesk', 'Inter', sans-serif;
+            font-size: 22px; font-weight: 700; color: #1b365d; line-height: 1.2;
+        }
+        .doc-sub {
+            margin: 0 0 14px; padding-bottom: 10px; border-bottom: 2px solid #1b365d;
+            font-size: 12.5px; color: #4b5563;
+        }
+        h2 {
+            margin: 12px 0 6px; padding-bottom: 3px; border-bottom: 1px solid #cbd5e1;
+            font-family: 'Space Grotesk', 'Inter', sans-serif;
+            font-size: 13.5px; font-weight: 700; color: #1b365d;
+        }
+        p { margin: 0 0 6px; font-size: 12px; color: #1f2937; }
+        ul { margin: 0 0 8px; padding-left: 18px; font-size: 11.8px; color: #1f2937; }
+        li { margin-bottom: 3px; }
+        table {
+            width: 100%; border-collapse: collapse; font-size: 11.6px; margin-bottom: 8px;
+            border-top: 1.5px solid #1b365d; border-bottom: 1.5px solid #1b365d;
+        }
+        th, td {
+            padding: 5px 8px; text-align: left; border-bottom: 1px solid #d1d5db; vertical-align: top;
+        }
+        th { background: #f1f5f9; color: #1b365d; font-size: 11px; font-weight: 700; }
+        tbody tr:last-child td { border-bottom: none; }
+        code {
+            font-family: 'JetBrains Mono', monospace; font-size: 10.6px;
+            color: #1e3a8a; background: #f1f5f9; padding: 1px 4px; border-radius: 3px;
+        }
+        pre {
+            margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 10.4px;
+            line-height: 1.4; color: #1e3a8a; white-space: pre-wrap;
+        }
+
+        @page { size: A4; margin: 7mm; }
+        @media print {
+            body { background: #ffffff; padding: 0; }
+            .toolbar { display: none !important; }
+            .sheet { box-shadow: none; border: none; border-radius: 0; max-width: 100%; padding: 6px 10px; }
+            .doc-title { font-size: 18px; }
+            .doc-sub { font-size: 11px; margin-bottom: 8px; padding-bottom: 6px; }
+            h2 { margin: 8px 0 4px; font-size: 12px; }
+            p, ul { font-size: 10.5px; margin-bottom: 4px; }
+            table { font-size: 10.2px; margin-bottom: 5px; }
+            th, td { padding: 3.5px 6px; }
+            th { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            pre { font-size: 9.4px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="toolbar">
+    <div class="toolbar-note">CyStar Website &mdash; Client Technical Specification &amp; WAF Policy</div>
+    <div class="toolbar-actions">
+        <a class="btn" href="CyStar-Technical-Architecture.docx" download="CyStar-Technical-Architecture.docx">&#128196; Download Word (.docx)</a>
+        <button class="btn btn-primary" onclick="window.print()">&#11015; Save as PDF</button>
+    </div>
+</div>
+
+<div class="sheet">
+    <h1 class="doc-title">CyStar Website &mdash; Technology Stack, Architecture &amp; WAF Compliance</h1>
+    <div class="doc-sub">Centre for Cybersecurity, Trust and Reliability (CyStar), IIT Madras &nbsp;|&nbsp; <em>Client Technical Specification</em></div>
+
+    <h2>1. Architecture Overview &amp; Why We Use PHP 8.3 / 8.4 (Latest Active Release)</h2>
+    <p>The CyStar website is built on <strong>PHP 8.3 / 8.4 (latest actively patched security release)</strong> with Flat-File JSON storage, a custom Admin Dashboard, and the GrapesJS Visual Builder&mdash;powering both public page rendering and admin publishing with zero MySQL database:</p>
+    <ul>
+        <li><strong>Institutional Hosting Ready:</strong> Runs natively on IIT Madras Apache/Nginx servers with zero Node.js daemons, containers, or complex DevOps.</li>
+        <li><strong>Fast Server-Side Rendering (SSR) &amp; SEO:</strong> PHP 8.3/8.4 renders complete HTML on the server in milliseconds while keeping all backend logic hidden.</li>
+        <li><strong>Zero Build Pipeline &amp; Easy Maintenance:</strong> No npm/bundler dependency tree&mdash;simple for any future IITM developer or IT team to audit and maintain.</li>
+        <li><strong>Hardened Security &amp; Zero SQL Risk:</strong> Modern PHP sessions, strict MIME/slug validation, and <code>LOCK_EX</code> file locking eliminate SQL Injection completely.</li>
+    </ul>
+
+    <h2>2. Languages &amp; Technologies Used (Frontend &amp; Admin Dashboard)</h2>
+    <table>
+        <thead>
+            <tr>
+                <th style="width:18%;">Layer</th>
+                <th style="width:21%;">Languages &amp; Tools</th>
+                <th>Technical Role &amp; Implementation</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><strong>Frontend Server Engine</strong></td>
+                <td><strong>PHP 8.3 / 8.4</strong></td>
+                <td>Front controller (<code>index.php</code>) sanitizes <code>$_GET['page']</code>, reads <code>data/pages/&lt;slug&gt;.json</code>, renders HTML/CSS, and checks <code>$_SESSION</code> to show the floating Edit bar for logged-in admins.</td>
+            </tr>
+            <tr>
+                <td><strong>Frontend UI &amp; Motion</strong></td>
+                <td><strong>HTML5, CSS3, Vanilla JS (ES6+), AOS</strong></td>
+                <td>Responsive Grid/Flexbox, sticky headers &amp; Research index rail, Inter/Space Grotesk/JetBrains Mono fonts, AOS scroll reveals, 3D parallax, live search, and Menu drawer.</td>
+            </tr>
+            <tr>
+                <td><strong>Admin Dashboard &amp; APIs</strong></td>
+                <td><strong>PHP 8.3 / 8.4, Fetch API</strong></td>
+                <td>Session auth (<code>auth.php</code>, <code>login.php</code>), Dashboard CRUD (<code>admin/index.php</code>), atomic JSON Save/Restore API (<code>save-page.php</code>), and MIME-validated upload API (<code>upload-image.php</code>).</td>
+            </tr>
+            <tr>
+                <td><strong>Visual Page Builder</strong></td>
+                <td><strong>GrapesJS (JS/CSS)</strong></td>
+                <td>Loaded inside <code>admin/builder.php</code> for internal admins only. Converts visual edits into clean HTML, CSS, and JSON state, publishing via Fetch <code>POST</code>.</td>
+            </tr>
+            <tr>
+                <td><strong>Storage &amp; Routing</strong></td>
+                <td><strong>Flat-File JSON, Apache (.htaccess)</strong></td>
+                <td>Pages in <code>data/pages/*.json</code> + 5-version backups in <code>data/revisions/</code>. Root <code>.htaccess</code> routes clean slugs; <code>data/.htaccess</code> blocks raw JSON (403).</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h2>3. How PHP Powers the Frontend &amp; Admin Dashboard End-to-End</h2>
+    <table>
+        <thead>
+            <tr>
+                <th style="width:18%;">Workflow</th>
+                <th>Step-by-Step Technical Flow</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><strong>Public Visitor</strong><br><span style="color:#4b5563;">(Frontend PHP)</span></td>
+                <td><strong>1. Routing:</strong> <code>/research</code> &rarr; Apache <code>mod_rewrite</code> &rarr; <code>index.php?page=research</code>. <strong>2. PHP SSR:</strong> Sanitizes slug, reads <code>data/pages/research.json</code> (&lt;50ms, 0 DB queries), renders HTML/CSS. <strong>3. Browser:</strong> Runs AOS + Vanilla JS parallax &amp; search (GrapesJS never loads for visitors).</td>
+            </tr>
+            <tr>
+                <td><strong>Admin Publishing</strong><br><span style="color:#4b5563;">(Backend PHP)</span></td>
+                <td><strong>1. Auth:</strong> Internal-IP login at <code>/admin/login.php</code> (<code>require_admin_login</code> + <code>session_regenerate_id</code>). <strong>2. Edit &amp; Upload:</strong> GrapesJS loads JSON; uploads validated to <code>/uploads/</code>. <strong>3. Backup &amp; Save:</strong> Snapshots old file to <code>data/revisions/&lt;slug&gt;/</code> (keeps 5) and writes JSON atomically with <code>LOCK_EX</code>.</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h2>4. Institutional WAF Policy Compliance (To Be Enforced in Production)</h2>
+    <p>Our production deployment, server configuration, and admin upload/save APIs will be engineered and tested to strictly comply with the institutional Web Application Firewall (WAF) policy below:</p>
+    <table>
+        <thead>
+            <tr>
+                <th style="width:48%;">WAF Request, Header &amp; Cookie Limits</th>
+                <th style="width:52%;">WAF Parameter, Upload &amp; Access Controls</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>
+                    <strong>&bull; Max Request / Content Length:</strong> <code>32,768 bytes (32 KB)</code><br>
+                    <strong>&bull; Max Request Line / URL / Query Length:</strong> <code>4,096 bytes</code><br>
+                    <strong>&bull; Max Headers:</strong> <code>50 (Name &le; 80, Value &le; 3,059)</code><br>
+                    <strong>&bull; Max Cookies:</strong> <code>100 (Name &le; 64, Value &le; 4,096)</code>
+                </td>
+                <td>
+                    <strong>&bull; Max Parameters:</strong> <code>100 (Name &le; 64, Value &le; 1,000)</code><br>
+                    <strong>&bull; File Uploads:</strong> <code>Max 5 files | Max Size: 1,024 KB (1 MB)</code><br>
+                    <strong>&bull; Allowed MIME Types:</strong> <code>application/pdf, image/gif, image/jpeg</code><br>
+                    <strong>&bull; Admin &amp; DB Isolation:</strong> Admin (<code>/admin/</code>) restricted to <strong>Internal IP only</strong>; <strong>phpMyAdmin restricted &amp; unused</strong> (zero MySQL).
+                </td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h2>5. Flat-File JSON Schema &amp; Production Operations</h2>
+    <table>
+        <thead>
+            <tr>
+                <th style="width:48%;">JSON Page Schema (data/pages/&lt;slug&gt;.json)</th>
+                <th style="width:52%;">Operations, Backup &amp; Migration Readiness</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>
+<pre>{ "slug": "research", "title": "Research — CyStar",
+  "updated_at": "2026-12-11 16:00:00",
+  "html": "&lt;body&gt;...&lt;/body&gt;", "css": ".cy-nav{...}",
+  "gjs_data": { ... } }</pre>
+                </td>
+                <td>
+                    <strong>&bull; Hosting:</strong> PHP 8.3/8.4 + Apache/Nginx + HTTPS (no DB server).<br>
+                    <strong>&bull; Backups:</strong> 5 auto-saved undo revisions per page; full backup = 1 folder copy.
+                </td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+</body>
+</html>

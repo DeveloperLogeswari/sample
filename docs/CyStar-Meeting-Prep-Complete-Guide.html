@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CyStar Website — Meeting Preparation Guide (PHP Without SQL vs. PHP With SQL)</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            padding: 32px 20px 64px;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: #f1f5f9;
+            color: #0f172a;
+            line-height: 1.68;
+            -webkit-font-smoothing: antialiased;
+        }
+        .toolbar {
+            max-width: 960px;
+            margin: 0 auto 18px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .toolbar-note {
+            font-size: 13px;
+            color: #475569;
+            font-weight: 600;
+        }
+        .toolbar-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 18px;
+            border-radius: 9px;
+            border: 1px solid #cbd5e1;
+            background: #ffffff;
+            color: #0f172a;
+            font-family: inherit;
+            font-size: 13.5px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+        .btn:hover { background: #f8fafc; border-color: #94a3b8; }
+        .btn-primary {
+            background: #1d4ed8;
+            border-color: #1d4ed8;
+            color: #ffffff;
+            box-shadow: 0 4px 12px rgba(29, 78, 216, 0.25);
+        }
+        .btn-primary:hover { background: #1e40af; border-color: #1e40af; }
+
+        .doc {
+            max-width: 960px;
+            margin: 0 auto;
+            background: #ffffff;
+            border-radius: 16px;
+            box-shadow: 0 12px 36px rgba(15, 23, 42, 0.08);
+            border: 1px solid #e2e8f0;
+            overflow: hidden;
+        }
+        .doc-hero {
+            background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 55%, #2563eb 100%);
+            color: #ffffff;
+            padding: 40px 44px 36px;
+        }
+        .badge {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.16);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            font-size: 11.5px;
+            font-weight: 700;
+            letter-spacing: 0.7px;
+            text-transform: uppercase;
+            margin-bottom: 14px;
+        }
+        .doc-hero h1 {
+            margin: 0 0 10px;
+            font-family: 'Space Grotesk', 'Inter', sans-serif;
+            font-size: 30px;
+            line-height: 1.2;
+            font-weight: 700;
+        }
+        .doc-hero p {
+            margin: 0;
+            color: #dbeafe;
+            font-size: 15px;
+            max-width: 760px;
+        }
+
+        .doc-body {
+            padding: 36px 44px 48px;
+        }
+        h2 {
+            font-family: 'Space Grotesk', 'Inter', sans-serif;
+            font-size: 21px;
+            color: #0f172a;
+            margin: 34px 0 14px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid #e2e8f0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        h2:first-child { margin-top: 0; }
+        .sec-num {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 28px;
+            height: 28px;
+            border-radius: 8px;
+            background: #eff6ff;
+            color: #1d4ed8;
+            font-size: 14px;
+            font-weight: 800;
+            flex-shrink: 0;
+        }
+        h3 {
+            font-size: 16px;
+            color: #1e3a8a;
+            margin: 20px 0 8px;
+        }
+        p { margin: 0 0 12px; font-size: 14.5px; color: #334155; }
+        ul, ol { margin: 0 0 14px; padding-left: 22px; color: #334155; font-size: 14.5px; }
+        li { margin-bottom: 6px; }
+
+        .pitch-box {
+            background: linear-gradient(135deg, #eff6ff 0%, #f0f9ff 100%);
+            border: 1px solid #bfdbfe;
+            border-left: 5px solid #2563eb;
+            border-radius: 12px;
+            padding: 20px 24px;
+            margin: 14px 0 22px;
+        }
+        .pitch-box p {
+            margin: 0;
+            color: #0f172a;
+            font-size: 15px;
+            font-weight: 500;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 18px;
+            margin: 16px 0 22px;
+        }
+        .card {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 18px 20px;
+        }
+        .card.good {
+            background: #f0fdf4;
+            border-color: #bbf7d0;
+        }
+        .card.warn {
+            background: #fffbeb;
+            border-color: #fde68a;
+        }
+        .card.con {
+            background: #fef2f2;
+            border-color: #fecaca;
+        }
+        .card h4 {
+            margin: 0 0 8px;
+            font-size: 15px;
+            font-weight: 700;
+            color: #0f172a;
+        }
+        .card p, .card li { font-size: 13.8px; }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 14px 0 22px;
+            font-size: 13.8px;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        th, td {
+            padding: 11px 14px;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+            vertical-align: top;
+        }
+        th {
+            background: #f8fafc;
+            color: #0f172a;
+            font-weight: 700;
+            font-size: 12.5px;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+        }
+        tbody tr:last-child td { border-bottom: none; }
+        code {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12.5px;
+            background: #f1f5f9;
+            color: #1e40af;
+            padding: 2px 6px;
+            border-radius: 5px;
+        }
+        pre {
+            background: #0f172a;
+            color: #e2e8f0;
+            padding: 18px 20px;
+            border-radius: 12px;
+            overflow-x: auto;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 13px;
+            line-height: 1.6;
+            margin: 14px 0 18px;
+        }
+        pre code {
+            background: none;
+            color: inherit;
+            padding: 0;
+        }
+
+        .step-flow {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 12px;
+            margin: 14px 0 20px;
+        }
+        .step-item {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-top: 3px solid #2563eb;
+            border-radius: 10px;
+            padding: 14px;
+        }
+        .step-item strong {
+            display: block;
+            font-size: 13px;
+            color: #1d4ed8;
+            margin-bottom: 6px;
+        }
+        .step-item span {
+            font-size: 13px;
+            color: #334155;
+        }
+
+        .template-card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-left: 4px solid #2563eb;
+            border-radius: 10px;
+            padding: 14px 18px;
+            margin-bottom: 12px;
+        }
+        .template-card strong {
+            display: block;
+            font-size: 14.5px;
+            color: #0f172a;
+            margin-bottom: 4px;
+        }
+
+        .checklist {
+            background: #0f172a;
+            color: #f8fafc;
+            border-radius: 14px;
+            padding: 24px 28px;
+            margin-top: 26px;
+        }
+        .checklist h3 {
+            margin: 0 0 12px;
+            color: #60a5fa;
+            font-size: 17px;
+        }
+        .checklist li {
+            color: #e2e8f0;
+            margin-bottom: 8px;
+        }
+
+        @media (max-width: 760px) {
+            .doc-hero, .doc-body { padding: 24px 20px; }
+            .grid-2, .step-flow { grid-template-columns: 1fr; }
+        }
+        @media print {
+            body { background: #ffffff; padding: 0; }
+            .toolbar { display: none !important; }
+            .doc { box-shadow: none; border: none; border-radius: 0; max-width: 100%; }
+            h2 { page-break-after: avoid; }
+            .card, .template-card, table, pre { page-break-inside: avoid; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="toolbar">
+    <div class="toolbar-note">CyStar Meeting Prep Document — Ready to Print or Download</div>
+    <div class="toolbar-actions">
+        <button class="btn" onclick="downloadWord()">&#128196; Download as Word (.doc)</button>
+        <button class="btn btn-primary" onclick="window.print()">&#11015; Download / Save as PDF</button>
+    </div>
+</div>
+
+<div class="doc" id="docContent">
+    <div class="doc-hero">
+        <div class="badge">CyStar Website &bull; Meeting Preparation Guide</div>
+        <h1>PHP Without SQL (Flat-File JSON) vs. PHP With SQL (MySQL)</h1>
+        <p>A complete, plain-English guide covering our tech stack, how PHP powers the frontend, how JSON storage works, 300+ page scalability, pros &amp; cons, page templates, and full delivery timelines for both approaches.</p>
+    </div>
+
+    <div class="doc-body">
+
+        <h2><span class="sec-num">1</span> 30-Second Opening Pitch (Start the Meeting With This)</h2>
+        <div class="pitch-box">
+            <p>&ldquo;For an institutional website like <strong>CyStar</strong>—which mainly showcases research, faculty, news, and events—building with <strong>PHP without SQL (Flat-File JSON)</strong> is <strong>faster, safer, simpler, and quicker to launch</strong> than a traditional PHP + MySQL setup. Because there is no SQL database, <strong>SQL Injection attacks are 100% impossible</strong>—which is a major advantage for a cybersecurity centre. Combined with our <strong>GrapesJS Visual Builder</strong> and reusable page templates, the team can create and update pages visually with zero coding.&rdquo;</p>
+        </div>
+
+        <h2><span class="sec-num">2</span> Everyday Analogy: Without SQL vs. With SQL</h2>
+        <div class="grid-2">
+            <div class="card good">
+                <h4>PHP Without SQL (Flat-File JSON) &mdash; Our Approach</h4>
+                <p>Think of a <strong>neat, labeled filing cabinet right next to your desk</strong>. Every page lives in its own single file (<code>home.json</code>, <code>about.json</code>, <code>events.json</code>). When someone visits a page, PHP reaches into the cabinet, grabs that one file, and hands it to the browser <strong>instantly</strong>.</p>
+            </div>
+            <div class="card warn">
+                <h4>PHP With SQL (MySQL) &mdash; Traditional Approach</h4>
+                <p>Think of a <strong>giant warehouse across the street with a warehouse manager</strong>. On every visit, PHP must call the warehouse, log in, search multiple shelves (tables) for text, layout, and metadata, assemble them, and return them. Great for Amazon (1M+ products), but unnecessary overhead for a 20&ndash;100 page institutional site.</p>
+            </div>
+        </div>
+
+        <h2><span class="sec-num">3</span> Technical Languages &amp; Tools Used (Layman Terms)</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th style="width:22%;">Technology</th>
+                    <th style="width:24%;">Simple Role</th>
+                    <th>What It Does on the CyStar Website</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>HTML5</strong></td>
+                    <td>The Skeleton</td>
+                    <td>Creates headings, paragraphs, images, buttons, links, and page sections.</td>
+                </tr>
+                <tr>
+                    <td><strong>CSS3</strong></td>
+                    <td>The Interior Design</td>
+                    <td>Controls colors, fonts, spacing, mobile responsiveness, hover effects, and layout grids.</td>
+                </tr>
+                <tr>
+                    <td><strong>JavaScript (Vanilla JS)</strong></td>
+                    <td>Motion &amp; Interactivity</td>
+                    <td>Powers the slide-over menu drawer, News &amp; Events category filters, keyboard shortcuts, and 3D scroll parallax.</td>
+                </tr>
+                <tr>
+                    <td><strong>PHP (7.4 / 8.x)</strong></td>
+                    <td>Server Engine (The Brain)</td>
+                    <td>Runs behind the scenes to render live pages (<code>index.php</code>), check admin logins, save edits, create backups, and upload images.</td>
+                </tr>
+                <tr>
+                    <td><strong>JSON (Flat Files)</strong></td>
+                    <td>Lightweight Storage</td>
+                    <td>Stores each webpage cleanly in its own text file (<code>data/pages/home.json</code>) with zero database server needed.</td>
+                </tr>
+                <tr>
+                    <td><strong>GrapesJS</strong></td>
+                    <td>Visual Drag-and-Drop Editor</td>
+                    <td>Lets staff edit text, swap images, drag sections, and publish pages visually—like Canva or PowerPoint.</td>
+                </tr>
+                <tr>
+                    <td><strong>AOS &amp; Google Fonts</strong></td>
+                    <td>Polish &amp; Typography</td>
+                    <td>Adds smooth scroll-reveal animations and crisp modern fonts (<em>Inter, Space Grotesk, JetBrains Mono</em>).</td>
+                </tr>
+                <tr>
+                    <td><strong>Apache <code>.htaccess</code></strong></td>
+                    <td>Clean URLs &amp; Security Lock</td>
+                    <td>Turns <code>index.php?page=about</code> into <code>/about</code> and blocks outsiders from opening raw files inside <code>data/</code>.</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <h2><span class="sec-num">4</span> What Is GrapesJS? (Explained Simply)</h2>
+        <div class="pitch-box">
+            <p><strong>In one sentence:</strong> <strong>GrapesJS</strong> is a free, open-source <strong>drag-and-drop visual website editor</strong>—think of it like <strong>Canva or PowerPoint built directly inside our Admin Dashboard</strong> so anyone on the CyStar team can design and edit webpages without writing code.</p>
+        </div>
+        <div class="grid-2">
+            <div class="card">
+                <h4>What Staff Can Do With GrapesJS</h4>
+                <ul>
+                    <li><strong>Double-click any text</strong> on the page to edit headings or paragraphs immediately.</li>
+                    <li><strong>Drag &amp; drop blocks</strong> (banners, cards, images, columns) to rearrange layouts.</li>
+                    <li><strong>Swap photos &amp; backgrounds</strong> using the built-in image uploader.</li>
+                    <li><strong>Preview Desktop, Tablet &amp; Mobile</strong> views with one click before publishing.</li>
+                    <li><strong>Undo / Redo</strong> mistakes live while editing.</li>
+                </ul>
+            </div>
+            <div class="card good">
+                <h4>How GrapesJS Works Behind the Scenes</h4>
+                <ul>
+                    <li>As you drag and edit visually, GrapesJS automatically writes clean <strong>HTML + CSS</strong> for you in the background.</li>
+                    <li>When you click <strong>Save &amp; Publish</strong>, GrapesJS sends that clean HTML, CSS, and its block layout to our PHP backend to save into the page&rsquo;s <code>.json</code> file.</li>
+                    <li><strong>Speed Bonus:</strong> GrapesJS loads <strong>only for Admins</strong> inside <code>/admin/builder.php</code>. Public website visitors never download GrapesJS, keeping the live site ultra-fast.</li>
+                </ul>
+            </div>
+        </div>
+
+        <h2><span class="sec-num">5</span> Clear Picture: PHP as Frontend vs. PHP as Backend</h2>
+        <p><strong>First, one golden rule to remember:</strong> PHP <em>always</em> runs silently on the web server—visitors never see raw PHP code in their browser. We divide our PHP files into <strong>Frontend PHP</strong> (what serves pages to public visitors) and <strong>Backend PHP</strong> (what powers the private Admin Dashboard and saves data).</p>
+
+        <div class="grid-2">
+            <div class="card">
+                <h4>&#127869; Restaurant Analogy: Frontend PHP = The Waiter</h4>
+                <p>When a guest (visitor) walks in and asks for <code>/about</code>, the waiter (<code>index.php</code>) grabs the already-prepared page from <code>data/pages/about.json</code>, places it on a clean plate (adds Google Fonts, scroll animations, and menu scripts), and serves a finished webpage to the browser.</p>
+            </div>
+            <div class="card warn">
+                <h4>&#128105;&#8205;&#127859; Restaurant Analogy: Backend PHP = The Kitchen &amp; Office</h4>
+                <p>Only authorized staff with a key (<code>admin/login.php</code>) can enter the back kitchen (<code>admin/</code>). Inside, Backend PHP checks who is logged in, lets staff cook/edit pages with GrapesJS, saves updated JSON files safely, keeps 5 backup copies, and stores uploaded photos.</p>
+            </div>
+        </div>
+
+        <div class="step-flow">
+            <div class="step-item">
+                <strong>1. Visitor Opens URL</strong>
+                <span>Visitor opens <code>/about</code>. Apache <code>.htaccess</code> quietly routes it to <code>index.php?page=about</code>.</span>
+            </div>
+            <div class="step-item">
+                <strong>2. Frontend PHP Reads</strong>
+                <span><code>index.php</code> cleans the slug and reads <code>data/pages/about.json</code> directly from disk.</span>
+            </div>
+            <div class="step-item">
+                <strong>3. Builds HTML Page</strong>
+                <span>PHP injects the page&rsquo;s <code>title</code>, <code>html</code>, and <code>css</code> into the master layout and sends pure HTML to the browser.</span>
+            </div>
+            <div class="step-item">
+                <strong>4. Admin Button Check</strong>
+                <span>If an Admin is logged in, PHP adds a floating <em>Edit Page</em> button; regular visitors see only the clean public site.</span>
+            </div>
+        </div>
+
+        <table>
+            <thead>
+                <tr>
+                    <th style="width:18%;">Side</th>
+                    <th style="width:28%;">Exact PHP Files</th>
+                    <th style="width:18%;">Who Uses It?</th>
+                    <th>What It Actually Does</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>Frontend PHP</strong><br><span style="font-size:12px;color:#475569;">(Public Delivery)</span></td>
+                    <td><code>index.php</code></td>
+                    <td>Everyone (Public Visitors + Admins)</td>
+                    <td>Reads <code>data/pages/&lt;slug&gt;.json</code>, combines it with fonts, AOS scroll animations &amp; parallax JS, and outputs the live HTML webpage to the browser.</td>
+                </tr>
+                <tr>
+                    <td rowspan="4"><strong>Backend PHP</strong><br><span style="font-size:12px;color:#475569;">(Private Admin Engine)</span></td>
+                    <td><code>admin/login.php</code> &amp;<br><code>admin/auth.php</code></td>
+                    <td>CyStar Admins Only</td>
+                    <td>Verifies username &amp; password, creates a secure PHP login session, and blocks unauthorized users from accessing admin pages or APIs.</td>
+                </tr>
+                <tr>
+                    <td><code>admin/index.php</code></td>
+                    <td>CyStar Admins Only</td>
+                    <td>Displays the Admin Dashboard: lists all pages, revision counts, uploaded media files, and handles creating or deleting pages.</td>
+                </tr>
+                <tr>
+                    <td><code>admin/builder.php</code></td>
+                    <td>CyStar Admins Only</td>
+                    <td>Loads the <strong>GrapesJS</strong> visual editor workspace for the selected page so staff can edit visually.</td>
+                </tr>
+                <tr>
+                    <td><code>admin/api/save-page.php</code> &amp;<br><code>admin/api/upload-image.php</code></td>
+                    <td>Called automatically by GrapesJS</td>
+                    <td><strong>Save API:</strong> Backs up the old page (keeps latest 5 revisions) and writes the new <code>.json</code> safely with file locking (<code>LOCK_EX</code>).<br><strong>Upload API:</strong> Checks file extensions and saves images to <code>uploads/</code>.</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <h2><span class="sec-num">6</span> How the JSON Format Works</h2>
+        <p>Each webpage is stored as one neat, human-readable <code>.json</code> file inside <code>data/pages/</code>. Think of it as an index card with 6 clearly labeled fields:</p>
+<pre><code>{
+  "slug": "about",
+  "title": "About CyStar — IIT Madras",
+  "updated_at": "2026-12-11 10:00:00",
+  "html": "&lt;section class='hero'&gt;&lt;h1&gt;About CyStar&lt;/h1&gt;...&lt;/section&gt;",
+  "css": ".hero { background: #1e3a8a; color: #ffffff; }",
+  "gjs_data": { "...GrapesJS visual editor block structure..." }
+}</code></pre>
+        <ul>
+            <li><strong><code>slug</code></strong>: The URL name (<code>about</code> becomes <code>/about</code>).</li>
+            <li><strong><code>title</code></strong>: The browser tab &amp; Google search title.</li>
+            <li><strong><code>updated_at</code></strong>: Exact date and time the page was last published.</li>
+            <li><strong><code>html</code> &amp; <code>css</code></strong>: The ready-to-display webpage content and styling.</li>
+            <li><strong><code>gjs_data</code></strong>: Saves the drag-and-drop structure so GrapesJS can reopen and edit the page seamlessly later.</li>
+        </ul>
+        <p><strong>Security Lock:</strong> Our <code>data/.htaccess</code> file blocks direct browser access to <code>/data/</code> (returning <strong>403 Forbidden</strong>), so visitors cannot download raw JSON files.</p>
+
+        <h2><span class="sec-num">7</span> How Many Pages Can We Store? What Happens After 300 Pages?</h2>
+        <p>Each page JSON file is very small (<strong>20 KB &ndash; 150 KB</strong>; images live separately in <code>uploads/</code>). Even <strong>1,000 pages</strong> takes only ~50&ndash;150 MB of disk space—less than a single short video.</p>
+        <table>
+            <thead>
+                <tr>
+                    <th style="width:26%;">Website Area</th>
+                    <th style="width:37%;">1 &ndash; 300 Pages</th>
+                    <th style="width:37%;">300 &ndash; 1,000+ Pages</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>Public Live Website (<code>index.php</code>)</strong></td>
+                    <td><strong>Instant (&lt; 50 ms)</strong> &mdash; opens 1 exact file directly.</td>
+                    <td><strong>Still Instant (&lt; 50 ms)</strong> &mdash; visitors still open only 1 file (<code>data/pages/&lt;slug&gt;.json</code>), so public speed does <em>not</em> drop!</td>
+                </tr>
+                <tr>
+                    <td><strong>Admin Dashboard List (<code>admin/index.php</code>)</strong></td>
+                    <td><strong>Very Fast (&lt; 100 ms)</strong> &mdash; reads all page files effortlessly.</td>
+                    <td><strong>Gradually Slower (0.3s &ndash; 1.5s+)</strong> &mdash; because the dashboard currently loops through and opens every JSON file to list titles.</td>
+                </tr>
+                <tr>
+                    <td><strong>Site-Wide Search &amp; Organization</strong></td>
+                    <td>Fast client-side search in the dashboard.</td>
+                    <td>Searching full text across 300+ separate files becomes less efficient without an index.</td>
+                </tr>
+            </tbody>
+        </table>
+        <p><strong>How We Easily Solve 300+ Pages (If CyStar Ever Reaches It):</strong></p>
+        <ul>
+            <li><strong>Lightweight Index Upgrade (Stays Flat-File, handles 5,000+ pages):</strong> Add a single <code>data/pages-index.json</code> summary file + dashboard pagination so the admin list reads <strong>1 file instead of 500</strong>.</li>
+            <li><strong>Smooth SQL Migration (Zero Lock-In):</strong> Because all pages are already clean structured JSON, a simple script can import every page into SQLite or MySQL anytime if a massive portal is ever needed.</li>
+        </ul>
+
+        <h2><span class="sec-num">8</span> Advantages &amp; Disadvantages (Both Approaches)</h2>
+        <div class="grid-2">
+            <div class="card good">
+                <h4>PHP Without SQL (Flat-File JSON) &mdash; Pros</h4>
+                <ul>
+                    <li><strong>Zero SQL Injection risk</strong> (no database to hack).</li>
+                    <li><strong>Very fast page loads</strong> (zero DB queries).</li>
+                    <li><strong>No DB crashes</strong> (fewer server moving parts).</li>
+                    <li><strong>1-folder backup &amp; migration</strong> (copy &amp; paste).</li>
+                    <li><strong>Built-in 5-version undo history</strong> per page.</li>
+                    <li><strong>Half the build time &amp; lowest hosting cost.</strong></li>
+                </ul>
+            </div>
+            <div class="card con">
+                <h4>PHP Without SQL (Flat-File JSON) &mdash; Cons</h4>
+                <ul>
+                    <li>Not built for complex multi-table filtering (e.g., 50,000 linked records).</li>
+                    <li>Not ideal if dozens of admins edit the <em>exact same page</em> at the exact same second.</li>
+                    <li>Admin page list needs a small index file / pagination after ~300&ndash;500 pages.</li>
+                    <li>Not suited for e-commerce checkouts or 10,000+ user login portals.</li>
+                </ul>
+            </div>
+        </div>
+        <div class="grid-2">
+            <div class="card good">
+                <h4>PHP With SQL (MySQL) &mdash; Pros</h4>
+                <ul>
+                    <li>Scales effortlessly to 10,000+ articles, records, or user accounts.</li>
+                    <li>Powerful searching, sorting &amp; multi-filter queries.</li>
+                    <li>Handles hundreds of simultaneous writers smoothly.</li>
+                    <li>Best choice for portals, registrations, or e-commerce.</li>
+                </ul>
+            </div>
+            <div class="card con">
+                <h4>PHP With SQL (MySQL) &mdash; Cons</h4>
+                <ul>
+                    <li><strong>SQL Injection risk</strong> if any query is poorly coded; needs ongoing security audits.</li>
+                    <li>More complex hosting (separate MySQL server to manage &amp; patch).</li>
+                    <li>Harder backups/migrations (SQL dumps + DB user setup).</li>
+                    <li>Longer development timeline &amp; higher maintenance effort.</li>
+                </ul>
+            </div>
+        </div>
+
+        <h2><span class="sec-num">9</span> Templates &amp; All 5 Ways to Create a Page</h2>
+        <p>To keep CyStar&rsquo;s design consistent while giving staff full flexibility, our system supports <strong>5 ways to create new pages</strong>:</p>
+
+        <div class="template-card">
+            <strong>1. Pre-Built Reusable Page Templates (Recommended Primary Way)</strong>
+            <span>We build a library of branded CyStar templates (<em>Home/Landing, Research Area, Events &amp; Workshops, Faculty/People Profile, News Article, Standard Info Page</em>). When clicking <strong>+ New Page</strong>, staff pick a template—Header, Footer, colors, and fonts load automatically, and they only edit the text and photos.</span>
+        </div>
+        <div class="template-card">
+            <strong>2. Drag-and-Drop Section Blocks (Inside GrapesJS)</strong>
+            <span>Staff drag ready-made CyStar blocks (<em>Hero Banner, 3-Column Research Grid, Event Cards, Team Grid, CTA Banner, Gallery, Footer</em>) onto any page and arrange them visually.</span>
+        </div>
+        <div class="template-card">
+            <strong>3. Duplicate / Clone an Existing Page</strong>
+            <span>Copy any existing live page (e.g., a previous workshop page) with one click, give it a new URL slug, and update only the title, date, and photos.</span>
+        </div>
+        <div class="template-card">
+            <strong>4. Blank Canvas (Freeform Visual Design)</strong>
+            <span>Start from a clean canvas inside GrapesJS for special announcements or custom campaign pages.</span>
+        </div>
+        <div class="template-card">
+            <strong>5. Developer Custom HTML / CSS / JSON Import</strong>
+            <span>For bespoke interactive widgets or custom layouts, a developer can paste HTML/CSS or place a <code>.json</code> file directly into <code>data/pages/</code> and it goes live immediately.</span>
+        </div>
+
+        <h2><span class="sec-num">10</span> Delivery Timeline: Both Approaches Compared</h2>
+
+        <h3>Option A: PHP Without SQL (Flat-File JSON + GrapesJS) &mdash; <strong>3 to 4 Weeks</strong></h3>
+        <table>
+            <thead>
+                <tr>
+                    <th style="width:28%;">Phase</th>
+                    <th style="width:16%;">Duration</th>
+                    <th>Key Deliverables</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>Phase 1: Core Engine &amp; Demo</strong></td>
+                    <td><strong>Completed</strong></td>
+                    <td>Flat-file PHP + JSON architecture, Admin Dashboard, GrapesJS Visual Builder, Media Uploads, 5-version undo backups, contemporary Home page demo.</td>
+                </tr>
+                <tr>
+                    <td><strong>Phase 2: Templates &amp; Blocks</strong></td>
+                    <td><strong>Week 1</strong></td>
+                    <td>Build 5&ndash;6 CyStar page templates + custom drag-and-drop section blocks + shared Header/Footer sync + 1-click Duplicate Page feature.</td>
+                </tr>
+                <tr>
+                    <td><strong>Phase 3: Content &amp; Forms</strong></td>
+                    <td><strong>Week 2</strong></td>
+                    <td>Populate all CyStar pages, connect Contact/Newsletter SMTP forms, optimize images (WebP), mobile &amp; cross-browser testing.</td>
+                </tr>
+                <tr>
+                    <td><strong>Phase 4: Security, Training &amp; Launch</strong></td>
+                    <td><strong>Week 3</strong></td>
+                    <td>Strong password hashing (<code>password_hash</code>), CSRF tokens, HTTPS setup, <code>data/.htaccess</code> verification, staff walkthrough, and live launch.</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <h3>Option B: PHP With SQL (MySQL + GrapesJS) &mdash; <strong>6 to 8 Weeks</strong></h3>
+        <table>
+            <thead>
+                <tr>
+                    <th style="width:28%;">Phase</th>
+                    <th style="width:16%;">Duration</th>
+                    <th>Key Deliverables</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>Phase 1: DB Schema &amp; Server Setup</strong></td>
+                    <td><strong>Week 1&ndash;2</strong></td>
+                    <td>Design MySQL tables (<code>pages</code>, <code>revisions</code>, <code>templates</code>, <code>media</code>, <code>users</code>, <code>roles</code>), provision MySQL server, credentials, and migrations.</td>
+                </tr>
+                <tr>
+                    <td><strong>Phase 2: SQL APIs &amp; Auth</strong></td>
+                    <td><strong>Week 2&ndash;3</strong></td>
+                    <td>Write PDO prepared-statement queries, role-based auth, SQL revision history, media syncing, and GrapesJS database save/load integration.</td>
+                </tr>
+                <tr>
+                    <td><strong>Phase 3: Templates &amp; Admin UI</strong></td>
+                    <td><strong>Week 4&ndash;5</strong></td>
+                    <td>Build SQL-backed template library, GrapesJS blocks, page duplication, dashboard search &amp; pagination, and global Header/Footer management.</td>
+                </tr>
+                <tr>
+                    <td><strong>Phase 4: Content, Forms &amp; Caching</strong></td>
+                    <td><strong>Week 5&ndash;6</strong></td>
+                    <td>Populate all CyStar pages, wire forms/subscribers to SQL tables, add page caching for speed, and complete responsive QA.</td>
+                </tr>
+                <tr>
+                    <td><strong>Phase 5: Security Audit &amp; Launch</strong></td>
+                    <td><strong>Week 7&ndash;8</strong></td>
+                    <td>SQL Injection &amp; security audit, automated daily MySQL dump backups, staging-to-production DB deployment, training, and live launch.</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <div class="checklist">
+            <h3>1-Minute Pre-Meeting Checklist (4 Takeaways to Remember)</h3>
+            <ol>
+                <li><strong>Right Tool for CyStar:</strong> Institutional showcase site = <strong>PHP without SQL</strong> is faster, safer, and launches in <strong>3&ndash;4 weeks</strong> instead of <strong>6&ndash;8 weeks</strong>.</li>
+                <li><strong>Cybersecurity First:</strong> Zero SQL database = <strong>Zero SQL Injection risk</strong> + server-level <code>data/.htaccess</code> protection.</li>
+                <li><strong>Zero-Code Editing:</strong> Reusable <strong>Page Templates + GrapesJS Drag-and-Drop Blocks + 5-Version Undo History</strong> empower non-technical staff.</li>
+                <li><strong>Transparent About Scale:</strong> Public pages stay instant even past <strong>1,000+ pages</strong>; if the admin list ever passes <strong>300+ pages</strong>, adding a 1-file index (or migrating our clean JSON to SQL) is quick and easy.</li>
+            </ol>
+        </div>
+
+    </div>
+</div>
+
+<script>
+function downloadWord() {
+    const content = document.getElementById('docContent').innerHTML;
+    const preHtml = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><title>CyStar Meeting Prep Guide</title><style>body{font-family:Calibri,Arial,sans-serif;line-height:1.5;color:#111827;}h1{color:#1e3a8a;}h2{color:#0f172a;border-bottom:1px solid #cbd5e1;padding-bottom:4px;}table{border-collapse:collapse;width:100%;margin:12px 0;}th,td{border:1px solid #cbd5e1;padding:8px;text-align:left;vertical-align:top;}th{background:#f1f5f9;}pre{background:#f8fafc;border:1px solid #cbd5e1;padding:10px;font-family:Consolas,monospace;font-size:10pt;}</style></head><body>';
+    const postHtml = '</body></html>';
+    const blob = new Blob(['\ufeff', preHtml + content + postHtml], { type: 'application/msword' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'CyStar-Meeting-Prep-Complete-Guide.doc';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+}
+</script>
+</body>
+</html>
