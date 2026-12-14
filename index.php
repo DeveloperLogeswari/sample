@@ -5,6 +5,7 @@ require_once __DIR__ . '/admin/auth.php';
 $slug     = sanitize_slug((string)($_GET['page'] ?? 'home'));
 $pageFile = __DIR__ . '/data/pages/' . $slug . '.json';
 $isAdmin  = is_admin_logged_in();
+$basePath = rtrim(str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'] ?? '')), '/');
 
 $page = [
     'title' => 'Page Not Found',
@@ -21,6 +22,46 @@ if (file_exists($pageFile)) {
 } else {
     http_response_code(404);
 }
+
+// Optional Segregated Header Injection (if page has a specific header_slug assigned in Dashboard)
+$headerHtmlToRender = '';
+$headerCssToRender  = '';
+$assignedHeaderSlug = trim((string)($page['header_slug'] ?? ''));
+if ($assignedHeaderSlug !== '') {
+    // Strip any embedded header (+ slide-over menu drawer) from page body to avoid duplicate headers
+    $page['html'] = preg_replace('/<header\b.*?<\/aside>/is', '', (string)$page['html'], 1);
+    $page['html'] = preg_replace('/<header\b.*?<\/header>/is', '', (string)$page['html'], 1);
+
+    if ($assignedHeaderSlug !== 'none') {
+        $hFile = __DIR__ . '/data/headers/' . sanitize_slug($assignedHeaderSlug) . '.json';
+        if (file_exists($hFile)) {
+            $hDec = json_decode(file_get_contents($hFile), true);
+            if (is_array($hDec)) {
+                $headerHtmlToRender = (string)($hDec['html'] ?? '');
+                $headerCssToRender  = (string)($hDec['css'] ?? '');
+            }
+        }
+    }
+}
+
+// Optional Segregated Footer Injection (if page has a specific footer_slug assigned in Dashboard)
+$footerHtmlToRender = '';
+$footerCssToRender  = '';
+$assignedFooterSlug = trim((string)($page['footer_slug'] ?? ''));
+if ($assignedFooterSlug !== '') {
+    $page['html'] = preg_replace('/<footer\b.*?<\/footer>/is', '', (string)$page['html'], 1);
+
+    if ($assignedFooterSlug !== 'none') {
+        $fFile = __DIR__ . '/data/footers/' . sanitize_slug($assignedFooterSlug) . '.json';
+        if (file_exists($fFile)) {
+            $fDec = json_decode(file_get_contents($fFile), true);
+            if (is_array($fDec)) {
+                $footerHtmlToRender = (string)($fDec['html'] ?? '');
+                $footerCssToRender  = (string)($fDec['css'] ?? '');
+            }
+        }
+    }
+}
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -34,6 +75,8 @@ if (file_exists($pageFile)) {
     <link rel="stylesheet" href="https://unpkg.com/aos@2.3.4/dist/aos.css">
     <style>
         <?php echo $page['css']; ?>
+        <?php echo $headerCssToRender; ?>
+        <?php echo $footerCssToRender; ?>
         .pb-floating-edit {
             position: fixed;
             right: 20px;
@@ -88,15 +131,17 @@ if (file_exists($pageFile)) {
     </style>
 </head>
 <body>
+    <?php echo $headerHtmlToRender; ?>
     <?php echo $page['html']; ?>
+    <?php echo $footerHtmlToRender; ?>
 
     <?php if ($isAdmin): ?>
     <!-- Shown only when logged in as Admin -->
     <div style="position:fixed;right:20px;bottom:20px;z-index:9999;display:flex;gap:8px;">
-        <a class="pb-floating-edit" style="position:static;background:#1e293b;color:#f8fafc;" href="admin/">
+        <a class="pb-floating-edit" style="position:static;background:#1e293b;color:#f8fafc;" href="<?php echo htmlspecialchars($basePath . '/admin/', ENT_QUOTES, 'UTF-8'); ?>">
             &#9881; Dashboard
         </a>
-        <a class="pb-floating-edit" style="position:static;" href="admin/builder.php?page=<?php echo urlencode($slug); ?>">
+        <a class="pb-floating-edit" style="position:static;" href="<?php echo htmlspecialchars($basePath . '/admin/builder.php?page=' . urlencode($slug), ENT_QUOTES, 'UTF-8'); ?>">
             &#9998; Edit Page
         </a>
     </div>
@@ -314,28 +359,6 @@ if (file_exists($pageFile)) {
                         newsCards.forEach((c) => c.classList.remove('is-active-card'));
                     }
                 }, { passive: true });
-            }
-
-            // Auto-highlight CyStar pillar rows (.cy-hl-row) as you scroll down/up on Home
-            const hlRows = Array.from(document.querySelectorAll('.cy-hl-row'));
-            if (hlRows.length) {
-                function updateActiveHlRow() {
-                    const midY = window.innerHeight * 0.5;
-                    let closest = null;
-                    let closestDist = Infinity;
-                    hlRows.forEach((row) => {
-                        const rect = row.getBoundingClientRect();
-                        const center = rect.top + rect.height / 2;
-                        const dist = Math.abs(center - midY);
-                        if (rect.bottom > 100 && rect.top < window.innerHeight - 100 && dist < closestDist) {
-                            closestDist = dist;
-                            closest = row;
-                        }
-                    });
-                    hlRows.forEach((r) => r.classList.toggle('is-hl-active', r === closest));
-                }
-                window.addEventListener('scroll', updateActiveHlRow, { passive: true });
-                updateActiveHlRow();
             }
 
             // Instant live search on News or Research page (#cnSearchInput)

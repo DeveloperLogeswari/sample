@@ -4,10 +4,10 @@ require_admin_login(true);
 
 header('Content-Type: application/json; charset=utf-8');
 
-$slug     = sanitize_slug((string)($_GET['page'] ?? 'home'));
-$rootDir  = dirname(__DIR__, 2);
-$pageFile = $rootDir . '/data/pages/' . $slug . '.json';
-$revDir   = $rootDir . '/data/revisions/' . $slug;
+$slug      = sanitize_slug((string)($_GET['page'] ?? 'home'));
+$rootDir   = dirname(__DIR__, 2);
+$pageFile  = $rootDir . '/data/pages/' . $slug . '.json';
+$revDir    = $rootDir . '/data/revisions/' . $slug;
 $uploadDir = $rootDir . '/uploads';
 
 if (!file_exists($pageFile)) {
@@ -24,31 +24,58 @@ if (!is_array($pageData)) {
 }
 
 // Compute dynamic /uploads/ URL prefix
-$scriptDir = str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'] ?? ''));
-$basePath  = preg_replace('#/admin/api$#', '', $scriptDir);
+$scriptDir      = str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'] ?? ''));
+$basePath       = preg_replace('#/admin/api$#', '', $scriptDir);
 $uploadsUrlBase = rtrim($basePath, '/') . '/uploads/';
 
-// GET: List all unique <img> sources currently used on this page
+// GET: List all unique <img> and CSS background-image photo URLs used on this page
 if ($_SERVER['REQUEST_METHOD'] === 'GET') {
-    $html = (string)($pageData['html'] ?? '');
+    $html   = (string)($pageData['html'] ?? '');
+    $css    = (string)($pageData['css'] ?? '');
     $images = [];
-    $seen = [];
+    $seen   = [];
 
+    // 1. Scan <img> tags
     if (preg_match_all('/<img\b[^>]*>/i', $html, $matches)) {
         foreach ($matches[0] as $tag) {
             $src = '';
             $alt = '';
             if (preg_match('/\bsrc=["\']([^"\']+)["\']/i', $tag, $mSrc)) {
-                $src = $mSrc[1];
+                $src = trim($mSrc[1]);
             }
             if (preg_match('/\balt=["\']([^"\']*)["\']/i', $tag, $mAlt)) {
-                $alt = $mAlt[1];
+                $alt = trim($mAlt[1]);
             }
-            if ($src !== '' && !isset($seen[$src])) {
+            if ($src === '' || stripos($src, 'data:image/') === 0) {
+                continue;
+            }
+            if (!isset($seen[$src])) {
                 $seen[$src] = true;
+                $fallbackLabel = basename(parse_url($src, PHP_URL_PATH) ?: $src);
                 $images[] = [
-                    'src' => $src,
-                    'alt' => $alt !== '' ? $alt : basename(parse_url($src, PHP_URL_PATH) ?: $src)
+                    'src'   => $src,
+                    'alt'   => $alt !== '' ? $alt : $fallbackLabel,
+                    'kind'  => 'Photo'
+                ];
+            }
+        }
+    }
+
+    // 2. Scan CSS background-image url(...) in inline HTML styles and page CSS
+    $combinedCssSources = $html . "\n" . $css;
+    if (preg_match_all('/url\(\s*["\']?([^"\'\)]+\.(?:jpg|jpeg|png|webp|gif|svg)(?:\?[^"\'\)]*)?)["\']?\s*\)/i', $combinedCssSources, $bgMatches)) {
+        foreach ($bgMatches[1] as $bgUrl) {
+            $bgUrl = trim($bgUrl);
+            if ($bgUrl === '' || stripos($bgUrl, 'data:') === 0) {
+                continue;
+            }
+            if (!isset($seen[$bgUrl])) {
+                $seen[$bgUrl] = true;
+                $fallbackLabel = basename(parse_url($bgUrl, PHP_URL_PATH) ?: $bgUrl);
+                $images[] = [
+                    'src'   => $bgUrl,
+                    'alt'   => 'Background: ' . $fallbackLabel,
+                    'kind'  => 'Background'
                 ];
             }
         }
@@ -63,7 +90,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
     exit;
 }
 
-// POST: Replace an existing image src on this page (either via file upload or Media Library URL)
+// POST: Replace an existing image src on this page (via direct file upload or Media Library URL)
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $oldSrc = trim((string)($_POST['old_src'] ?? ''));
     $newSrc = trim((string)($_POST['new_src'] ?? ''));
@@ -74,11 +101,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         exit;
     }
 
+    $uploadedMeta = null;
+
     // If a file was uploaded directly, save it into /uploads/
     if (!empty($_FILES['file']) && ($_FILES['file']['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_OK) {
         if (!is_dir($uploadDir)) mkdir($uploadDir, 0755, true);
-        $origName = (string)$_FILES['file']['name'];
-        $ext = strtolower(pathinfo($origName, PATHINFO_EXTENSION));
+        $origName   = (string)$_FILES['file']['name'];
+        $ext        = strtolower(pathinfo($origName, PATHINFO_EXTENSION));
         $allowedExt = ['jpg', 'jpeg', 'png', 'webp', 'gif', 'svg'];
         if (!in_array($ext, $allowedExt, true)) {
             http_response_code(400);
@@ -88,17 +117,24 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $safeBase = preg_replace('/[^a-zA-Z0-9_-]/', '-', pathinfo($origName, PATHINFO_FILENAME));
         $safeBase = trim($safeBase, '-') ?: 'image';
         $newName  = $safeBase . '-' . time() . '-' . mt_rand(100, 999) . '.' . $ext;
-        if (!move_uploaded_file($_FILES['file']['tmp_name'], $uploadDir . '/' . $newName)) {
+        $destPath = $uploadDir . '/' . $newName;
+        if (!move_uploaded_file($_FILES['file']['tmp_name'], $destPath)) {
             http_response_code(500);
             echo json_encode(['status' => 'error', 'message' => 'Failed to save uploaded image']);
             exit;
         }
         $newSrc = $uploadsUrlBase . $newName;
+        $uploadedMeta = [
+            'name'       => $newName,
+            'public_url' => $newSrc,
+            'rel_url'    => '../uploads/' . $newName,
+            'size_kb'    => round(@filesize($destPath) / 1024, 1)
+        ];
     }
 
     if ($newSrc === '') {
         http_response_code(400);
-        echo json_encode(['status' => 'error', 'message' => 'Please upload an image or pick one from the Media Library']);
+        echo json_encode(['status' => 'error', 'message' => 'Please upload a photo or pick one from the Media Library']);
         exit;
     }
 
@@ -111,13 +147,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         @unlink($oldRev);
     }
 
-    // Replace in HTML (and in gjs_data JSON string if present)
-    $replacedCount = 0;
-    $pageData['html'] = str_replace($oldSrc, $newSrc, (string)$pageData['html'], $replacedCount);
+    // Replace in HTML, CSS, and gjs_data (if present)
+    $replacedHtml = 0;
+    $replacedCss  = 0;
+    $pageData['html'] = str_replace($oldSrc, $newSrc, (string)($pageData['html'] ?? ''), $replacedHtml);
+    $pageData['css']  = str_replace($oldSrc, $newSrc, (string)($pageData['css'] ?? ''), $replacedCss);
+
     if (!empty($pageData['gjs_data'])) {
         $gjsJson = json_encode($pageData['gjs_data'], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
         if ($gjsJson !== false && strpos($gjsJson, $oldSrc) !== false) {
-            $gjsJson = str_replace($oldSrc, $newSrc, $gjsJson);
+            $gjsJson    = str_replace($oldSrc, $newSrc, $gjsJson);
             $decodedGjs = json_decode($gjsJson, true);
             if (is_array($decodedGjs)) {
                 $pageData['gjs_data'] = $decodedGjs;
@@ -134,10 +173,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     echo json_encode([
         'status'   => 'ok',
-        'message'  => 'Image updated on "' . $slug . '"',
+        'message'  => 'Photo updated on "' . $slug . '"',
         'old_src'  => $oldSrc,
         'new_src'  => $newSrc,
-        'replaced' => $replacedCount
+        'replaced' => $replacedHtml + $replacedCss,
+        'uploaded' => $uploadedMeta
     ]);
     exit;
 }

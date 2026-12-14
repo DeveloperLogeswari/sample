@@ -2,8 +2,44 @@
 require_once __DIR__ . '/auth.php';
 require_admin_login();
 
-$pageSlug = sanitize_slug((string)($_GET['page'] ?? 'home'));
-$liveUrl  = $pageSlug === 'home' ? '../index.php' : '../index.php?page=' . urlencode($pageSlug);
+$rawType  = (string)($_GET['type'] ?? 'page');
+$itemType = in_array($rawType, ['header', 'footer'], true) ? $rawType : 'page';
+$pageSlug = sanitize_slug((string)($_GET['page'] ?? ($itemType === 'page' ? 'home' : 'default')));
+$liveUrl  = $itemType !== 'page'
+    ? '../index.php'
+    : ($pageSlug === 'home' ? '../index.php' : '../index.php?page=' . urlencode($pageSlug));
+
+// Collect all site pages, headers, or footers for the topbar Switcher
+$allPages = [];
+$scanFolder = $itemType === 'header' ? '/data/headers/*.json' : ($itemType === 'footer' ? '/data/footers/*.json' : '/data/pages/*.json');
+$labelPrefix = $itemType === 'header' ? 'Header: ' : ($itemType === 'footer' ? 'Footer: ' : '');
+foreach (glob(dirname(__DIR__) . $scanFolder) ?: [] as $pf) {
+    $pslug = basename($pf, '.json');
+    $pdec  = json_decode(file_get_contents($pf), true);
+    $allPages[] = [
+        'slug'  => $pslug,
+        'label' => $labelPrefix . ucwords(str_replace('-', ' ', $pslug)),
+        'title' => is_array($pdec) ? ($pdec['title'] ?? ucfirst($pslug)) : ucfirst($pslug)
+    ];
+}
+usort($allPages, function ($a, $b) use ($itemType) {
+    $first = $itemType === 'page' ? 'home' : 'default';
+    if ($a['slug'] === $first) return -1;
+    if ($b['slug'] === $first) return 1;
+    return strcmp($a['slug'], $b['slug']);
+});
+
+// Pre-load all uploaded media assets so they are immediately available across every page in GrapesJS
+$scriptDir = str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'] ?? ''));
+$basePath  = preg_replace('#/admin$#', '', $scriptDir);
+$uploadsUrlBase = rtrim($basePath, '/') . '/uploads/';
+$preloadedAssets = [];
+foreach (glob(dirname(__DIR__) . '/uploads/*.{jpg,jpeg,png,webp,gif,svg}', GLOB_BRACE) ?: [] as $imgPath) {
+    $preloadedAssets[] = [
+        'src'  => $uploadsUrlBase . basename($imgPath),
+        'name' => basename($imgPath)
+    ];
+}
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -106,6 +142,22 @@ $liveUrl  = $pageSlug === 'home' ? '../index.php' : '../index.php?page=' . urlen
             font-size: 12px;
             max-width: 160px;
         }
+        .pb-page-select {
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+            color: #1d4ed8;
+            border-radius: 7px;
+            padding: 6px 10px;
+            font-size: 12.5px;
+            font-weight: 700;
+            font-family: inherit;
+            cursor: pointer;
+            max-width: 170px;
+        }
+        .pb-page-select:focus {
+            outline: none;
+            border-color: #2563eb;
+        }
 
         /* Workspace Layout (Left Sidebar + GrapesJS Canvas) */
         .pb-workspace {
@@ -146,6 +198,89 @@ $liveUrl  = $pageSlug === 'home' ? '../index.php' : '../index.php?page=' . urlen
             justify-content: space-between;
         }
         .pb-left-group-title:first-child { margin-top: 0; }
+        .pb-left-dd {
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            background: #ffffff;
+            margin-bottom: 10px;
+            overflow: hidden;
+        }
+        .pb-left-dd-head {
+            list-style: none;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 11px 12px;
+            background: #f8fafc;
+            cursor: pointer;
+            user-select: none;
+            font-size: 12px;
+            font-weight: 700;
+            color: #0f172a;
+            transition: background 0.15s ease, color 0.15s ease;
+        }
+        .pb-left-dd-head::-webkit-details-marker { display: none; }
+        .pb-left-dd-head:hover {
+            background: #eff6ff;
+            color: #2563eb;
+        }
+        .pb-left-dd[open] .pb-left-dd-head {
+            background: #eff6ff;
+            color: #1d4ed8;
+            border-bottom: 1px solid #dbeafe;
+        }
+        .pb-left-dd-chevron {
+            transition: transform 0.18s ease;
+            color: #64748b;
+            flex-shrink: 0;
+        }
+        .pb-left-dd[open] .pb-left-dd-chevron {
+            transform: rotate(180deg);
+            color: #2563eb;
+        }
+        .pb-left-dd-body {
+            padding: 10px;
+            background: #ffffff;
+        }
+        /* Elementor-Style 2-Column Widget Grid */
+        .pb-widget-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+        }
+        .pb-widget-tile {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 12px 8px;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            background: #f8fafc;
+            color: #1e293b;
+            font-family: inherit;
+            font-size: 11.5px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            text-align: center;
+        }
+        .pb-widget-tile svg {
+            color: #475569;
+            transition: color 0.15s ease, transform 0.15s ease;
+        }
+        .pb-widget-tile:hover {
+            border-color: #2563eb;
+            background: #eff6ff;
+            color: #1d4ed8;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 10px rgba(37, 99, 235, 0.1);
+        }
+        .pb-widget-tile:hover svg {
+            color: #2563eb;
+            transform: scale(1.08);
+        }
         .pb-tpl-mini-grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
@@ -409,6 +544,538 @@ $liveUrl  = $pageSlug === 'home' ? '../index.php' : '../index.php?page=' . urlen
             overflow: hidden;
             text-overflow: ellipsis;
         }
+        /* Right-Side Direct Image Changer (auto-shown when any Image is selected) */
+        @keyframes pbBuilderSpin { to { transform: rotate(360deg); } }
+        .pb-img-active .pb-selected-bar {
+            height: 222px;
+            justify-content: flex-start;
+            padding: 10px 12px;
+            gap: 8px;
+        }
+        .pb-img-active .gjs-pn-views-container {
+            padding-top: 268px !important;
+        }
+        .pb-sel-img-box {
+            display: none;
+            flex-direction: column;
+            gap: 8px;
+            margin-top: 2px;
+        }
+        .pb-img-active .pb-sel-img-box { display: flex; }
+        .pb-img-active .pb-sel-hint { display: none; }
+        .pb-sel-img-preview {
+            position: relative;
+            width: 100%;
+            height: 116px;
+            border-radius: 9px;
+            overflow: hidden;
+            border: 1.5px dashed #93c5fd;
+            background: #ffffff;
+            cursor: pointer;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease;
+        }
+        .pb-sel-img-preview:hover,
+        .pb-sel-img-preview.drag-over {
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+        }
+        .pb-sel-img-preview img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+        .pb-sel-img-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.56);
+            color: #ffffff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            font-size: 11.5px;
+            font-weight: 700;
+            opacity: 0;
+            transition: opacity 0.16s ease;
+        }
+        .pb-sel-img-preview:hover .pb-sel-img-overlay,
+        .pb-sel-img-preview.drag-over .pb-sel-img-overlay { opacity: 1; }
+        .pb-sel-img-plus {
+            width: 30px;
+            height: 30px;
+            border-radius: 999px;
+            background: #2563eb;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .pb-sel-img-loading {
+            position: absolute;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.8);
+            color: #ffffff;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            font-size: 11px;
+            font-weight: 700;
+            z-index: 4;
+        }
+        .pb-sel-img-preview.is-loading .pb-sel-img-loading { display: flex; }
+        .pb-sel-img-spinner {
+            width: 22px;
+            height: 22px;
+            border: 2.5px solid rgba(255, 255, 255, 0.3);
+            border-top-color: #ffffff;
+            border-radius: 50%;
+            animation: pbBuilderSpin 0.7s linear infinite;
+        }
+        .pb-sel-img-actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px;
+        }
+        .pb-sel-img-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            padding: 7px 8px;
+            border-radius: 7px;
+            border: 1px solid #cbd5e1;
+            background: #ffffff;
+            color: #0f172a;
+            font-family: inherit;
+            font-size: 11.5px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+        .pb-sel-img-btn:hover { background: #f1f5f9; border-color: #94a3b8; }
+        .pb-sel-img-btn.primary {
+            background: #2563eb;
+            border-color: #2563eb;
+            color: #ffffff;
+        }
+        .pb-sel-img-btn.primary:hover { background: #1d4ed8; }
+
+        /* Right-Side Live Style Inspector (shows existing text, size, color & background) */
+        .pb-style-active .pb-selected-bar {
+            height: auto;
+            justify-content: flex-start;
+            padding: 10px 12px;
+            gap: 8px;
+        }
+        .pb-qs-textarea {
+            width: 100%;
+            min-height: 54px;
+            max-height: 110px;
+            resize: vertical;
+            border: 1px solid #cbd5e1;
+            border-radius: 7px;
+            padding: 6px 8px;
+            font-family: inherit;
+            font-size: 12px;
+            line-height: 1.4;
+            color: #0f172a;
+            background: #ffffff;
+            outline: none;
+        }
+        .pb-qs-textarea:focus {
+            border-color: #2563eb;
+            box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.14);
+        }
+        .pb-sel-style-box {
+            display: none;
+            flex-direction: column;
+            gap: 8px;
+            margin-top: 2px;
+        }
+        .pb-style-active .pb-sel-style-box { display: flex; }
+        .pb-style-active .pb-sel-hint { display: none; }
+        .pb-qs-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+        .pb-qs-field {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+        .pb-qs-label {
+            font-size: 10.5px;
+            font-weight: 700;
+            color: #475569;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .pb-qs-color-wrap {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-radius: 7px;
+            padding: 3px 6px;
+            height: 32px;
+        }
+        .pb-qs-color-wrap input[type="color"] {
+            width: 22px;
+            height: 22px;
+            border: none;
+            padding: 0;
+            background: none;
+            cursor: pointer;
+            border-radius: 4px;
+            flex-shrink: 0;
+        }
+        .pb-qs-hex {
+            width: 100%;
+            min-width: 0;
+            border: none;
+            outline: none;
+            font-size: 11px;
+            font-weight: 600;
+            font-family: ui-monospace, Menlo, Consolas, monospace;
+            color: #0f172a;
+            background: transparent;
+        }
+        .pb-qs-clear {
+            border: none;
+            background: #f1f5f9;
+            color: #64748b;
+            font-size: 11px;
+            font-weight: 700;
+            border-radius: 4px;
+            padding: 1px 5px;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+        .pb-qs-clear:hover { background: #fee2e2; color: #dc2626; }
+        .pb-qs-stepper {
+            display: flex;
+            align-items: center;
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-radius: 7px;
+            height: 32px;
+            overflow: hidden;
+        }
+        .pb-qs-step-btn {
+            width: 28px;
+            height: 100%;
+            border: none;
+            background: #f8fafc;
+            color: #0f172a;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+        .pb-qs-step-btn:hover { background: #e0e7ff; color: #2563eb; }
+        .pb-qs-size-input {
+            width: 100%;
+            min-width: 0;
+            border: none;
+            outline: none;
+            text-align: center;
+            font-size: 12px;
+            font-weight: 700;
+            color: #0f172a;
+            font-family: inherit;
+        }
+        .pb-qs-unit {
+            font-size: 10.5px;
+            font-weight: 600;
+            color: #64748b;
+            padding-right: 4px;
+        }
+        .pb-qs-select {
+            width: 100%;
+            height: 32px;
+            border: 1px solid #cbd5e1;
+            border-radius: 7px;
+            background: #ffffff;
+            color: #0f172a;
+            font-size: 11.5px;
+            font-weight: 600;
+            font-family: inherit;
+            padding: 0 6px;
+            outline: none;
+        }
+        .pb-qs-bottom {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+        }
+        .pb-qs-align-group {
+            display: flex;
+            gap: 4px;
+        }
+        .pb-qs-align-btn {
+            border: 1px solid #cbd5e1;
+            background: #ffffff;
+            color: #475569;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 4px 8px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+        .pb-qs-align-btn.active,
+        .pb-qs-align-btn:hover {
+            border-color: #2563eb;
+            background: #eff6ff;
+            color: #2563eb;
+        }
+        /* Elementor-Style Section & Inner-Section Layout Controls */
+        .pb-qs-layout-box {
+            display: none;
+            flex-direction: column;
+            gap: 7px;
+            padding-top: 7px;
+            border-top: 1px solid #dbeafe;
+        }
+        .pb-qs-layout-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+        }
+        .pb-qs-seg {
+            display: inline-flex;
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-radius: 7px;
+            overflow: hidden;
+        }
+        .pb-qs-seg button {
+            border: none;
+            background: transparent;
+            color: #475569;
+            font-family: inherit;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 4px 8px;
+            cursor: pointer;
+            transition: all 0.14s ease;
+        }
+        .pb-qs-seg button:not(:last-child) { border-right: 1px solid #e2e8f0; }
+        .pb-qs-seg button:hover { background: #eff6ff; color: #2563eb; }
+        .pb-qs-seg button.active { background: #2563eb; color: #ffffff; }
+        .pb-qs-width-ctrl {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .pb-qs-range {
+            flex: 1;
+            min-width: 0;
+            accent-color: #2563eb;
+            cursor: pointer;
+        }
+        .pb-qs-winput-wrap {
+            display: flex;
+            align-items: center;
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            overflow: hidden;
+            height: 26px;
+            flex-shrink: 0;
+        }
+        .pb-qs-winput {
+            width: 48px;
+            border: none;
+            outline: none;
+            text-align: center;
+            font-size: 11px;
+            font-weight: 700;
+            color: #0f172a;
+            font-family: inherit;
+        }
+        .pb-qs-wunit {
+            border: none;
+            border-left: 1px solid #e2e8f0;
+            background: #f8fafc;
+            color: #1d4ed8;
+            font-size: 10.5px;
+            font-weight: 700;
+            padding: 0 5px;
+            height: 100%;
+            cursor: pointer;
+            font-family: inherit;
+        }
+        .pb-qs-wunit:hover { background: #eff6ff; }
+        .pb-qs-inner-btn {
+            width: 100%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 6px 10px;
+            border-radius: 7px;
+            border: 1px dashed #2563eb;
+            background: #eff6ff;
+            color: #1d4ed8;
+            font-family: inherit;
+            font-size: 11.5px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+        .pb-qs-inner-btn:hover { background: #2563eb; color: #ffffff; }
+        .pb-bg-mini-actions {
+            display: flex;
+            gap: 5px;
+            align-items: center;
+        }
+        .pb-bg-mini-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            padding: 4px 8px;
+            border-radius: 6px;
+            border: 1px solid #cbd5e1;
+            background: #ffffff;
+            color: #0f172a;
+            font-family: inherit;
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.14s ease;
+        }
+        .pb-bg-mini-btn:hover { background: #eff6ff; border-color: #2563eb; color: #1d4ed8; }
+        .pb-bg-mini-btn.primary { background: #2563eb; border-color: #2563eb; color: #ffffff; }
+        .pb-bg-mini-btn.primary:hover { background: #1d4ed8; color: #ffffff; }
+        /* Make GrapesJS built-in Color Picker Swatch crisp and visible */
+        .gjs-field-colorp {
+            border-left: 1px solid #cbd5e1 !important;
+            background: #f8fafc !important;
+            cursor: pointer !important;
+        }
+        .gjs-field-color-picker {
+            border-radius: 4px !important;
+            box-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.2) !important;
+        }
+        .gjs-sm-property__background-image .gjs-field {
+            display: flex !important;
+            align-items: center;
+            gap: 4px;
+        }
+
+        /* Elementor-Style Floating "+ Add Section" Structure Bar at Bottom of Canvas */
+        .pb-el-addbar {
+            position: absolute;
+            left: calc((100% - 290px) / 2);
+            bottom: 14px;
+            transform: translateX(-50%);
+            z-index: 18;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(15, 23, 42, 0.92);
+            backdrop-filter: blur(8px);
+            padding: 6px 8px;
+            border-radius: 999px;
+            box-shadow: 0 10px 28px rgba(15, 23, 42, 0.28);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+        }
+        .pb-el-addbar-label {
+            color: #94a3b8;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 0 6px 0 8px;
+            letter-spacing: 0.3px;
+            white-space: nowrap;
+        }
+        .pb-el-struct-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 6px 11px;
+            border-radius: 999px;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            background: rgba(255, 255, 255, 0.08);
+            color: #f8fafc;
+            font-family: inherit;
+            font-size: 11.5px;
+            font-weight: 700;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.15s ease;
+        }
+        .pb-el-struct-btn:hover {
+            background: #2563eb;
+            border-color: #3b82f6;
+            color: #ffffff;
+            transform: translateY(-1px);
+        }
+
+        /* Elementor-Style Top-Center Floating Handle Above Each Section */
+        .pb-sec-handle {
+            position: absolute;
+            z-index: 25;
+            display: none;
+            align-items: center;
+            gap: 2px;
+            background: #2563eb;
+            color: #ffffff;
+            padding: 3px 5px;
+            border-radius: 8px 8px 0 0;
+            box-shadow: 0 -2px 12px rgba(37, 99, 235, 0.28);
+            transform: translate(-50%, -100%);
+            pointer-events: auto;
+            white-space: nowrap;
+        }
+        .pb-sec-handle.visible { display: inline-flex; }
+        .pb-sec-hbtn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            border: none;
+            background: transparent;
+            color: #ffffff;
+            font-family: inherit;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 4px 7px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background 0.14s ease;
+        }
+        .pb-sec-hbtn:hover { background: rgba(255, 255, 255, 0.2); }
+        .pb-sec-hbtn.danger:hover { background: #dc2626; }
+        .pb-sec-hsep {
+            width: 1px;
+            height: 14px;
+            background: rgba(255, 255, 255, 0.28);
+            margin: 0 1px;
+        }
+        .pb-sec-popover {
+            position: absolute;
+            top: calc(100% + 4px);
+            left: 50%;
+            transform: translateX(-50%);
+            background: #0f172a;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 10px;
+            padding: 6px;
+            display: none;
+            align-items: center;
+            gap: 5px;
+            box-shadow: 0 12px 26px rgba(15, 23, 42, 0.32);
+        }
+        .pb-sec-popover.open { display: inline-flex; }
         .gjs-pn-views .gjs-pn-buttons {
             display: grid !important;
             grid-template-columns: repeat(4, 1fr);
@@ -667,7 +1334,13 @@ $liveUrl  = $pageSlug === 'home' ? '../index.php' : '../index.php?page=' . urlen
         <div class="pb-topbar-left">
             <a class="pb-btn" href="index.php">&larr; Dashboard</a>
             <button type="button" class="pb-btn is-active" id="btnToggleLeft" title="Show/Hide Sections & Templates">&#9776; Sections</button>
-            <span class="pb-logo">&#9733; CYSTAR &middot; <?php echo htmlspecialchars($pageSlug, ENT_QUOTES, 'UTF-8'); ?></span>
+            <select id="pageSwitcher" class="pb-page-select" title="Switch <?php echo htmlspecialchars($itemType, ENT_QUOTES, 'UTF-8'); ?> to edit" onchange="if(this.value) window.location.href='builder.php?<?php echo $itemType !== 'page' ? 'type=' . urlencode($itemType) . '&' : ''; ?>page=' + encodeURIComponent(this.value);">
+                <?php foreach ($allPages as $ap): ?>
+                    <option value="<?php echo htmlspecialchars($ap['slug'], ENT_QUOTES, 'UTF-8'); ?>" <?php echo $ap['slug'] === $pageSlug ? 'selected' : ''; ?>>
+                        &#9733; <?php echo htmlspecialchars($ap['label'], ENT_QUOTES, 'UTF-8'); ?>
+                    </option>
+                <?php endforeach; ?>
+            </select>
             <input type="text" id="pageTitle" class="pb-title-input" placeholder="Page Title">
         </div>
 
@@ -691,20 +1364,38 @@ $liveUrl  = $pageSlug === 'home' ? '../index.php' : '../index.php?page=' . urlen
     </div>
 
     <div class="pb-workspace">
-        <!-- Left Sidebar: Templates + Add Section (all visible together) -->
+        <!-- Left Sidebar: Elementor-Style Widgets + Collapsible Dropdowns -->
         <aside class="pb-left-panel" id="leftPanel">
             <div class="pb-left-body">
-                <div class="pb-left-group-title">
-                    <span>Page Templates</span>
-                    <span style="font-size:10px;color:#64748b;font-weight:600;">Click to apply</span>
-                </div>
-                <div class="pb-tpl-mini-grid" id="templateList"></div>
+                <details class="pb-left-dd" open>
+                    <summary class="pb-left-dd-head">
+                        <span>Widgets</span>
+                        <svg class="pb-left-dd-chevron" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                    </summary>
+                    <div class="pb-left-dd-body">
+                        <div class="pb-widget-grid" id="widgetList"></div>
+                    </div>
+                </details>
 
-                <div class="pb-left-group-title">
-                    <span>+ Add Section</span>
-                    <span style="font-size:10px;color:#64748b;font-weight:600;">Click to append</span>
-                </div>
-                <div id="sectionList"></div>
+                <details class="pb-left-dd">
+                    <summary class="pb-left-dd-head">
+                        <span>+ Add Section</span>
+                        <svg class="pb-left-dd-chevron" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                    </summary>
+                    <div class="pb-left-dd-body">
+                        <div id="sectionList"></div>
+                    </div>
+                </details>
+
+                <details class="pb-left-dd">
+                    <summary class="pb-left-dd-head">
+                        <span>Page Templates</span>
+                        <svg class="pb-left-dd-chevron" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                    </summary>
+                    <div class="pb-left-dd-body">
+                        <div class="pb-tpl-mini-grid" id="templateList" style="margin-bottom:0;"></div>
+                    </div>
+                </details>
             </div>
         </aside>
 
@@ -724,6 +1415,200 @@ $liveUrl  = $pageSlug === 'home' ? '../index.php' : '../index.php?page=' . urlen
                     </div>
                 </div>
                 <div class="pb-sel-hint" id="selHint">Tip: Use Style for colors &amp; Motion for Parallax / Scroll FX</div>
+
+                <!-- Right-Side Direct Image Upload & Library Swapper (shown when an Image is selected) -->
+                <div class="pb-sel-img-box" id="selImgBox">
+                    <input type="file" id="selImgFileInput" accept=".jpg,.jpeg,.png,.webp,.gif,.svg,image/*" style="display:none;">
+                    <div class="pb-sel-img-preview" id="selImgPreviewWrap" title="Click or drag &amp; drop a new photo to replace">
+                        <img id="selImgPreview" src="" alt="Selected photo">
+                        <div class="pb-sel-img-overlay">
+                            <div class="pb-sel-img-plus">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                            </div>
+                            <span>Click or Drop New Photo</span>
+                        </div>
+                        <div class="pb-sel-img-loading">
+                            <div class="pb-sel-img-spinner"></div>
+                            <span id="selImgLoadText">Uploading...</span>
+                        </div>
+                    </div>
+                    <div class="pb-sel-img-actions">
+                        <button type="button" class="pb-sel-img-btn primary" id="selBtnUploadImg">
+                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                            Upload Photo
+                        </button>
+                        <button type="button" class="pb-sel-img-btn" id="selBtnLibImg">
+                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+                            Library
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Right-Side Live Quick Style Inspector (shows existing text, size, color & background) -->
+                <div class="pb-sel-style-box" id="selStyleBox">
+                    <div class="pb-qs-field" id="qsTextField" style="display:none;">
+                        <span class="pb-qs-label">Text Content</span>
+                        <textarea id="qsTextContent" class="pb-qs-textarea" placeholder="Type text here..."></textarea>
+                    </div>
+                    <div class="pb-qs-grid">
+                        <div class="pb-qs-field">
+                            <span class="pb-qs-label">Text Color</span>
+                            <div class="pb-qs-color-wrap">
+                                <input type="color" id="qsTextColor" value="#0f172a" title="Pick text color">
+                                <input type="text" id="qsTextColorHex" class="pb-qs-hex" value="#0f172a" maxlength="7">
+                            </div>
+                        </div>
+                        <div class="pb-qs-field">
+                            <span class="pb-qs-label">Background</span>
+                            <div class="pb-qs-color-wrap">
+                                <input type="color" id="qsBgColor" value="#ffffff" title="Pick background color">
+                                <input type="text" id="qsBgColorHex" class="pb-qs-hex" value="none" maxlength="11">
+                                <button type="button" class="pb-qs-clear" id="qsBgClear" title="Transparent background">&times;</button>
+                            </div>
+                        </div>
+                        <div class="pb-qs-field">
+                            <span class="pb-qs-label">Frame / Border</span>
+                            <div class="pb-qs-color-wrap">
+                                <input type="color" id="qsBorderColor" value="#cbd5e1" title="Pick border / frame color">
+                                <input type="text" id="qsBorderColorHex" class="pb-qs-hex" value="none" maxlength="11">
+                                <button type="button" class="pb-qs-clear" id="qsBorderClear" title="Remove border color">&times;</button>
+                            </div>
+                        </div>
+                        <div class="pb-qs-field">
+                            <span class="pb-qs-label">Text Size</span>
+                            <div class="pb-qs-stepper">
+                                <button type="button" class="pb-qs-step-btn" id="qsSizeMinus" title="Decrease font size">&minus;</button>
+                                <input type="number" id="qsFontSize" class="pb-qs-size-input" min="8" max="160" value="16">
+                                <span class="pb-qs-unit">px</span>
+                                <button type="button" class="pb-qs-step-btn" id="qsSizePlus" title="Increase font size">+</button>
+                            </div>
+                        </div>
+                        <div class="pb-qs-field">
+                            <span class="pb-qs-label">Weight</span>
+                            <select id="qsFontWeight" class="pb-qs-select">
+                                <option value="400">Regular (400)</option>
+                                <option value="500">Medium (500)</option>
+                                <option value="600">SemiBold (600)</option>
+                                <option value="700">Bold (700)</option>
+                                <option value="800">ExtraBold (800)</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="pb-qs-bottom">
+                        <div class="pb-qs-align-group">
+                            <button type="button" class="pb-qs-align-btn" data-qs-align="left">Left</button>
+                            <button type="button" class="pb-qs-align-btn" data-qs-align="center">Center</button>
+                            <button type="button" class="pb-qs-align-btn" data-qs-align="right">Right</button>
+                        </div>
+                        <button type="button" class="pb-sel-btn" id="qsResetBtn" title="Reset style edits on this element">Reset</button>
+                    </div>
+
+                    <!-- Button Hover Colors (shown automatically when any Button / Link is selected) -->
+                    <div class="pb-qs-layout-box" id="qsBtnHoverBox">
+                        <div class="pb-qs-grid">
+                            <div class="pb-qs-field">
+                                <span class="pb-qs-label">Hover BG</span>
+                                <div class="pb-qs-color-wrap">
+                                    <input type="color" id="qsHoverBg" value="#1d4ed8" title="Pick button hover background color">
+                                    <input type="text" id="qsHoverBgHex" class="pb-qs-hex" value="#1d4ed8" maxlength="7">
+                                </div>
+                            </div>
+                            <div class="pb-qs-field">
+                                <span class="pb-qs-label">Hover Text</span>
+                                <div class="pb-qs-color-wrap">
+                                    <input type="color" id="qsHoverText" value="#ffffff" title="Pick button hover text color">
+                                    <input type="text" id="qsHoverTextHex" class="pb-qs-hex" value="#ffffff" maxlength="7">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Elementor-Style Section & Inner-Section Layout Controls -->
+                    <div class="pb-qs-layout-box" id="qsLayoutBox">
+                        <div class="pb-qs-layout-row">
+                            <span class="pb-qs-label">Width</span>
+                            <div class="pb-qs-seg">
+                                <button type="button" data-qs-width="boxed">Boxed</button>
+                                <button type="button" data-qs-width="full">Full Width</button>
+                            </div>
+                        </div>
+                        <div class="pb-qs-width-ctrl">
+                            <input type="range" id="qsWidthRange" class="pb-qs-range" min="320" max="1920" step="10" value="1180" title="Drag to adjust section width">
+                            <div class="pb-qs-winput-wrap">
+                                <input type="number" id="qsWidthVal" class="pb-qs-winput" min="20" max="2400" value="1180">
+                                <button type="button" id="qsWidthUnit" class="pb-qs-wunit" title="Click to toggle px / %">px</button>
+                            </div>
+                        </div>
+                        <div class="pb-qs-layout-row">
+                            <span class="pb-qs-label">Columns</span>
+                            <div class="pb-qs-seg">
+                                <button type="button" data-qs-cols="1">1</button>
+                                <button type="button" data-qs-cols="2">2</button>
+                                <button type="button" data-qs-cols="3">3</button>
+                                <button type="button" data-qs-cols="4">4</button>
+                            </div>
+                        </div>
+                        <div class="pb-qs-layout-row">
+                            <span class="pb-qs-label">Padding</span>
+                            <div class="pb-qs-seg">
+                                <button type="button" data-qs-pad="0px">0</button>
+                                <button type="button" data-qs-pad="32px">S</button>
+                                <button type="button" data-qs-pad="64px">M</button>
+                                <button type="button" data-qs-pad="96px">L</button>
+                            </div>
+                        </div>
+                        <div class="pb-qs-layout-row">
+                            <span class="pb-qs-label">BG Photo</span>
+                            <div class="pb-bg-mini-actions">
+                                <input type="file" id="qsBgFileInput" accept=".jpg,.jpeg,.png,.webp,.gif,.svg,image/*" style="display:none;">
+                                <button type="button" class="pb-bg-mini-btn primary" id="qsBgUploadBtn" title="Upload background photo from computer">+ Upload</button>
+                                <button type="button" class="pb-bg-mini-btn" id="qsBgLibBtn" title="Choose background photo from Library">Library</button>
+                                <button type="button" class="pb-bg-mini-btn" id="qsBgImgClearBtn" title="Remove background photo">&times;</button>
+                            </div>
+                        </div>
+                        <button type="button" class="pb-qs-inner-btn" id="qsAddInnerSecBtn">
+                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                            Add Inner Section
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Elementor-Style Top-Center Section Handle (floats above hovered/selected section, never saved in HTML) -->
+            <div class="pb-sec-handle" id="pbSecHandle">
+                <button type="button" class="pb-sec-hbtn" id="pbSecAddAboveBtn" title="Add a new section above this section">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                    Add
+                </button>
+                <span class="pb-sec-hsep"></span>
+                <button type="button" class="pb-sec-hbtn" id="pbSecInnerBtn" title="Add Inner Section inside this section">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="12" y1="4" x2="12" y2="20"/></svg>
+                    Inner Section
+                </button>
+                <span class="pb-sec-hsep"></span>
+                <button type="button" class="pb-sec-hbtn" id="pbSecDupBtn" title="Duplicate section">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                </button>
+                <button type="button" class="pb-sec-hbtn danger" id="pbSecDelBtn" title="Delete section">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                </button>
+                <div class="pb-sec-popover" id="pbSecAddPopover">
+                    <button type="button" class="pb-el-struct-btn" data-sec-above="full">Full Width</button>
+                    <button type="button" class="pb-el-struct-btn" data-sec-above="1">1 Col</button>
+                    <button type="button" class="pb-el-struct-btn" data-sec-above="2">2 Cols</button>
+                    <button type="button" class="pb-el-struct-btn" data-sec-above="3">3 Cols</button>
+                    <button type="button" class="pb-el-struct-btn" data-sec-above="4">4 Cols</button>
+                </div>
+            </div>
+
+            <!-- Elementor-Style Bottom Canvas "+ Add Section" Structure Bar -->
+            <div class="pb-el-addbar" aria-label="Add new section structure">
+                <span class="pb-el-addbar-label">+ SECTION</span>
+                <button type="button" class="pb-el-struct-btn" data-el-struct="full">Full Width</button>
+                <button type="button" class="pb-el-struct-btn" data-el-struct="1">1 Col</button>
+                <button type="button" class="pb-el-struct-btn" data-el-struct="2">2 Cols</button>
+                <button type="button" class="pb-el-struct-btn" data-el-struct="3">3 Cols</button>
+                <button type="button" class="pb-el-struct-btn" data-el-struct="4">4 Cols</button>
             </div>
 
             <div class="pb-empty-picker" id="emptyPicker">
@@ -894,7 +1779,8 @@ $liveUrl  = $pageSlug === 'home' ? '../index.php' : '../index.php?page=' . urlen
             assetManager: {
                 upload: 'api/upload-image.php',
                 uploadName: 'files',
-                autoAdd: true
+                autoAdd: true,
+                assets: <?php echo json_encode($preloadedAssets, JSON_UNESCAPED_SLASHES); ?>
             },
             deviceManager: {
                 devices: [
@@ -909,8 +1795,8 @@ $liveUrl  = $pageSlug === 'home' ? '../index.php' : '../index.php?page=' . urlen
                         name: 'Colors & Background',
                         open: true,
                         properties: [
-                            { property: 'background-color', name: 'Background Color' },
-                            { property: 'background-image', name: 'Background Photo' },
+                            { property: 'background-color', name: 'Background Color', type: 'color', defaults: 'transparent' },
+                            { property: 'background-image', name: 'Background Photo', type: 'file', functionName: 'url' },
                             { property: 'background-size', name: 'Photo Fit', type: 'select', defaults: 'cover', options: [
                                 { id: 'cover', label: 'Fill (Cover)' },
                                 { id: 'contain', label: 'Fit Inside' },
@@ -929,7 +1815,7 @@ $liveUrl  = $pageSlug === 'home' ? '../index.php' : '../index.php?page=' . urlen
                         name: 'Text & Font',
                         open: false,
                         properties: [
-                            { property: 'color', name: 'Text Color' },
+                            { property: 'color', name: 'Text Color', type: 'color', defaults: '#0f172a' },
                             { property: 'font-size', name: 'Text Size' },
                             { property: 'font-weight', name: 'Boldness', type: 'select', defaults: '400', options: [
                                 { id: '400', label: 'Regular' },
@@ -1154,23 +2040,1086 @@ $liveUrl  = $pageSlug === 'home' ? '../index.php' : '../index.php?page=' . urlen
             return null;
         }
 
-        const selBtnSvg = document.getElementById('selBtnSvg');
+        const selBtnSvg         = document.getElementById('selBtnSvg');
+        const canvasWrapEl      = document.querySelector('.pb-canvas-wrap');
+        const selImgPreviewWrap = document.getElementById('selImgPreviewWrap');
+        const selImgPreview     = document.getElementById('selImgPreview');
+        const selImgFileInput   = document.getElementById('selImgFileInput');
+        const selImgLoadText    = document.getElementById('selImgLoadText');
+        let activeImgComp       = null;
+
+        function resolveBuilderImgSrc(src) {
+            if (!src) return '';
+            if (src.startsWith('http') || src.startsWith('/') || src.startsWith('data:')) return src;
+            return '../' + src;
+        }
+
+        function setRightImagePanel(imgComp) {
+            activeImgComp = imgComp || null;
+            if (activeImgComp) {
+                const curSrc = (activeImgComp.getAttributes && activeImgComp.getAttributes().src) || activeImgComp.get('src') || '';
+                selImgPreview.src = resolveBuilderImgSrc(curSrc);
+                canvasWrapEl.classList.add('pb-img-active');
+            } else {
+                canvasWrapEl.classList.remove('pb-img-active');
+            }
+            setTimeout(syncRightPanelOffset, 0);
+        }
+
+        function uploadSelectedImageFile(file) {
+            if (!file || !activeImgComp) return;
+            selImgPreviewWrap.classList.add('is-loading');
+            selImgLoadText.textContent = 'Uploading... 0%';
+
+            const fd = new FormData();
+            fd.append('files[]', file);
+
+            const xhr = new XMLHttpRequest();
+            xhr.open('POST', 'api/upload-image.php', true);
+            xhr.upload.onprogress = (e) => {
+                if (e.lengthComputable) {
+                    const pct = Math.min(95, Math.round((e.loaded / e.total) * 100));
+                    selImgLoadText.textContent = 'Uploading... ' + pct + '%';
+                }
+            };
+            xhr.onload = () => {
+                selImgPreviewWrap.classList.remove('is-loading');
+                let data = {};
+                try { data = JSON.parse(xhr.responseText || '{}'); } catch (err) {}
+                if (xhr.status >= 200 && xhr.status < 300 && data.data && data.data[0] && data.data[0].src) {
+                    const newUrl = data.data[0].src;
+                    activeImgComp.set('src', newUrl);
+                    activeImgComp.addAttributes({ src: newUrl });
+                    selImgPreview.src = resolveBuilderImgSrc(newUrl);
+                    editor.AssetManager.add({ src: newUrl, name: data.data[0].file || file.name });
+                    showToast('Photo replaced! Click "Save & Publish" to save.');
+                } else {
+                    showToast('Upload failed: ' + (data.errors ? data.errors.join(', ') : (data.error || 'Try another image')));
+                }
+            };
+            xhr.onerror = () => {
+                selImgPreviewWrap.classList.remove('is-loading');
+                showToast('Network error while uploading photo');
+            };
+            xhr.send(fd);
+        }
+
+        document.getElementById('selBtnUploadImg').addEventListener('click', () => selImgFileInput.click());
+        selImgPreviewWrap.addEventListener('click', () => {
+            if (!selImgPreviewWrap.classList.contains('is-loading')) selImgFileInput.click();
+        });
+        selImgFileInput.addEventListener('change', () => {
+            const f = selImgFileInput.files && selImgFileInput.files[0];
+            selImgFileInput.value = '';
+            if (f) uploadSelectedImageFile(f);
+        });
+        selImgPreviewWrap.addEventListener('dragover', (e) => { e.preventDefault(); selImgPreviewWrap.classList.add('drag-over'); });
+        selImgPreviewWrap.addEventListener('dragleave', () => selImgPreviewWrap.classList.remove('drag-over'));
+        selImgPreviewWrap.addEventListener('drop', (e) => {
+            e.preventDefault();
+            selImgPreviewWrap.classList.remove('drag-over');
+            const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+            if (f) uploadSelectedImageFile(f);
+        });
+        document.getElementById('selBtnLibImg').addEventListener('click', () => {
+            if (!activeImgComp) return;
+            editor.AssetManager.open({
+                select(asset, complete) {
+                    const url = asset.getSrc();
+                    if (activeImgComp && url) {
+                        activeImgComp.set('src', url);
+                        activeImgComp.addAttributes({ src: url });
+                        selImgPreview.src = resolveBuilderImgSrc(url);
+                        showToast('Photo updated from Library!');
+                    }
+                    if (complete) editor.AssetManager.close();
+                }
+            });
+        });
+
+        // Right-Side Live Style Inspector (reads real computed text, size, color & background)
+        const selectedBarEl  = document.getElementById('selectedBar');
+        const qsTextField    = document.getElementById('qsTextField');
+        const qsTextContent  = document.getElementById('qsTextContent');
+        const qsTextColor    = document.getElementById('qsTextColor');
+        const qsTextColorHex = document.getElementById('qsTextColorHex');
+        const qsBgColor      = document.getElementById('qsBgColor');
+        const qsBgColorHex   = document.getElementById('qsBgColorHex');
+        const qsBgClear      = document.getElementById('qsBgClear');
+        const qsBorderColor    = document.getElementById('qsBorderColor');
+        const qsBorderColorHex = document.getElementById('qsBorderColorHex');
+        const qsBorderClear    = document.getElementById('qsBorderClear');
+        const qsFontSize     = document.getElementById('qsFontSize');
+        const qsSizeMinus    = document.getElementById('qsSizeMinus');
+        const qsSizePlus     = document.getElementById('qsSizePlus');
+        const qsFontWeight   = document.getElementById('qsFontWeight');
+        const qsAlignBtns    = document.querySelectorAll('[data-qs-align]');
+        const qsResetBtn     = document.getElementById('qsResetBtn');
+        const qsLayoutBox    = document.getElementById('qsLayoutBox');
+        const qsBtnHoverBox  = document.getElementById('qsBtnHoverBox');
+        const qsHoverBg      = document.getElementById('qsHoverBg');
+        const qsHoverBgHex   = document.getElementById('qsHoverBgHex');
+        const qsHoverText    = document.getElementById('qsHoverText');
+        const qsHoverTextHex = document.getElementById('qsHoverTextHex');
+        const qsWidthBtns    = document.querySelectorAll('[data-qs-width]');
+        const qsWidthRange   = document.getElementById('qsWidthRange');
+        const qsWidthVal     = document.getElementById('qsWidthVal');
+        const qsWidthUnit    = document.getElementById('qsWidthUnit');
+        const qsColsBtns     = document.querySelectorAll('[data-qs-cols]');
+        const qsPadBtns      = document.querySelectorAll('[data-qs-pad]');
+        const qsAddInnerSec  = document.getElementById('qsAddInnerSecBtn');
+        let activeStyleComp  = null;
+
+        function syncRightPanelOffset() {
+            const viewsContainer = document.querySelector('.gjs-pn-views-container');
+            if (!viewsContainer || !selectedBarEl) return;
+            const h = selectedBarEl.offsetHeight || 62;
+            viewsContainer.style.setProperty('padding-top', (46 + h) + 'px', 'important');
+        }
+
+        function isDirectlyEditableText(comp) {
+            if (!comp) return false;
+            const tag = (comp.get('tagName') || '').toLowerCase();
+            const textTags = ['h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'p', 'span', 'a', 'button', 'li', 'label', 'strong', 'em', 'small', 'b', 'i', 'blockquote', 'figcaption', 'td', 'th'];
+            const el = comp.getEl && comp.getEl();
+            if (!el) return false;
+            // Don't treat containers with images/svgs/block sections as plain text
+            if (el.querySelector && el.querySelector('img, svg, section, article, ul, ol, table, form, iframe')) {
+                return false;
+            }
+            if (textTags.includes(tag)) return true;
+            // Also allow leaf divs that only hold text (no child element tags)
+            if (tag === 'div' && el.children && el.children.length === 0 && (el.textContent || '').trim() !== '') {
+                return true;
+            }
+            return false;
+        }
+
+        qsTextContent.addEventListener('input', () => {
+            if (!activeStyleComp) return;
+            activeStyleComp.components(qsTextContent.value);
+        });
+
+        function rgbToHex(rgbStr) {
+            if (!rgbStr) return null;
+            const s = rgbStr.trim().toLowerCase();
+            if (s === 'transparent' || s === 'rgba(0, 0, 0, 0)') return 'transparent';
+            if (s.startsWith('#')) {
+                if (s.length === 4) return '#' + s[1]+s[1] + s[2]+s[2] + s[3]+s[3];
+                return s.slice(0, 7);
+            }
+            const m = s.match(/rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)(?:\s*,\s*([\d.]+))?\s*\)/);
+            if (!m) return null;
+            if (m[4] !== undefined && parseFloat(m[4]) === 0) return 'transparent';
+            const hex = (n) => parseInt(n, 10).toString(16).padStart(2, '0');
+            return '#' + hex(m[1]) + hex(m[2]) + hex(m[3]);
+        }
+
+        function extractBgColorFromComputed(cs) {
+            const solid = rgbToHex(cs.backgroundColor);
+            if (solid && solid !== 'transparent') return solid;
+            const bgImg = cs.backgroundImage || '';
+            if (bgImg && bgImg.includes('gradient')) {
+                const m = bgImg.match(/rgba?\(\s*\d+\s*,\s*\d+\s*,\s*\d+(?:\s*,\s*[\d.]+)?\s*\)|#[0-9a-fA-F]{3,6}/);
+                if (m) {
+                    const gradHex = rgbToHex(m[0]);
+                    if (gradHex && gradHex !== 'transparent') return gradHex;
+                }
+            }
+            return 'transparent';
+        }
+
+        function resolveColorTarget(comp) {
+            if (!comp) return null;
+            const classes = comp.getClasses ? comp.getClasses() : [];
+            if (classes.includes('cy-iso-stage') || classes.includes('cy-iso-stack')) {
+                const l3 = comp.find && comp.find('.cy-iso-l3');
+                if (l3 && l3.length) return l3[0];
+            }
+            return comp;
+        }
+
+        function setElementBgColor(val) {
+            const target = resolveColorTarget(activeStyleComp);
+            if (!target) return;
+            const el = target.getEl && target.getEl();
+            const win = editor.Canvas.getWindow();
+            let hasGradient = false;
+            if (el && win && win.getComputedStyle) {
+                const bgImg = win.getComputedStyle(el).backgroundImage || '';
+                hasGradient = bgImg.includes('gradient');
+            }
+            if (val === 'transparent') {
+                target.addStyle(hasGradient ? { 'background-color': 'transparent', 'background-image': 'none' } : { 'background-color': 'transparent' });
+            } else {
+                // Clear CSS gradient overlay so the newly chosen solid color is immediately visible
+                target.addStyle(hasGradient ? { 'background-color': val, 'background-image': 'none' } : { 'background-color': val });
+            }
+        }
+
+        function findNormalColorsFromSheets(comp, el) {
+            const out = { bg: null, color: null, border: null };
+            const cid = comp.getId && comp.getId();
+            if (cid) {
+                const ownRule = editor.CssComposer.getRule('#' + cid);
+                if (ownRule) {
+                    const st = ownRule.getStyle() || {};
+                    if (st['background-color']) out.bg = rgbToHex(st['background-color']);
+                    if (st['color']) out.color = rgbToHex(st['color']);
+                    if (st['border-color']) out.border = rgbToHex(st['border-color']);
+                }
+            }
+            const doc = editor.Canvas.getDocument && editor.Canvas.getDocument();
+            if (doc && doc.styleSheets && el) {
+                try {
+                    for (const sheet of Array.from(doc.styleSheets)) {
+                        let rules;
+                        try { rules = sheet.cssRules; } catch (e) { continue; }
+                        if (!rules) continue;
+                        for (const r of Array.from(rules)) {
+                            if (!r.selectorText || !r.style) continue;
+                            const parts = r.selectorText.split(',');
+                            let matched = false;
+                            for (const rawSel of parts) {
+                                const s = rawSel.trim();
+                                if (!s || s.includes(':hover') || s.includes('::')) continue;
+                                try {
+                                    if (el.matches(s)) { matched = true; break; }
+                                } catch (e) {}
+                            }
+                            if (!matched) continue;
+                            const sBg = extractBgColorFromComputed(r.style);
+                            if (sBg && sBg !== 'transparent' && !out.bg) out.bg = sBg;
+                            const sCol = rgbToHex(r.style.color);
+                            if (sCol && sCol !== 'transparent' && !out.color) out.color = sCol;
+                            const sBrd = rgbToHex(r.style.borderTopColor || r.style.borderColor);
+                            if (sBrd && sBrd !== 'transparent' && !out.border) out.border = sBrd;
+                        }
+                    }
+                } catch (e) {}
+            }
+            return out;
+        }
+
+        function setRightStylePanel(comp) {
+            activeStyleComp = comp || null;
+            if (!activeStyleComp) {
+                canvasWrapEl.classList.remove('pb-style-active');
+                qsTextField.style.display = 'none';
+                setTimeout(syncRightPanelOffset, 0);
+                return;
+            }
+            canvasWrapEl.classList.remove('pb-img-active');
+            canvasWrapEl.classList.add('pb-style-active');
+
+            const el = activeStyleComp.getEl && activeStyleComp.getEl();
+            if (isDirectlyEditableText(activeStyleComp) && el) {
+                qsTextField.style.display = 'flex';
+                qsTextContent.value = (el.innerText || el.textContent || '').trim();
+            } else {
+                qsTextField.style.display = 'none';
+            }
+
+            // Show Button Hover Color controls for buttons and links
+            const tagLower = (activeStyleComp.get('tagName') || '').toLowerCase();
+            const isBtnEl = tagLower === 'a' || tagLower === 'button';
+            qsBtnHoverBox.style.display = isBtnEl ? 'flex' : 'none';
+
+            // Show Elementor Section / Inner-Section Layout Controls for container elements
+            const isLayoutContainer = ['section', 'div', 'article', 'main', 'header', 'footer'].includes(tagLower) && !isDirectlyEditableText(activeStyleComp);
+            qsLayoutBox.style.display = isLayoutContainer ? 'flex' : 'none';
+            if (isLayoutContainer && el && editor.Canvas.getWindow()) {
+                const csL = editor.Canvas.getWindow().getComputedStyle(el);
+                const mw = csL.maxWidth || 'none';
+                const isFull = mw === 'none' || mw === '100%';
+                qsWidthBtns.forEach(b => b.classList.toggle('active', b.getAttribute('data-qs-width') === (isFull ? 'full' : 'boxed')));
+                if (isFull) {
+                    qsWidthUnit.textContent = '%';
+                    qsWidthRange.min = '20';
+                    qsWidthRange.max = '100';
+                    qsWidthRange.step = '1';
+                    qsWidthRange.value = '100';
+                    qsWidthVal.value = '100';
+                } else {
+                    const pxVal = Math.round(parseFloat(mw) || el.offsetWidth || 1180);
+                    qsWidthUnit.textContent = 'px';
+                    qsWidthRange.min = '320';
+                    qsWidthRange.max = '1920';
+                    qsWidthRange.step = '10';
+                    qsWidthRange.value = String(Math.min(1920, Math.max(320, pxVal)));
+                    qsWidthVal.value = String(pxVal);
+                }
+                qsColsBtns.forEach(b => b.classList.remove('active'));
+                qsPadBtns.forEach(b => b.classList.remove('active'));
+            }
+
+            const win = editor.Canvas.getWindow();
+            if (el && win && win.getComputedStyle) {
+                const cs = win.getComputedStyle(el);
+                const isHoveredNow = el.matches && el.matches(':hover');
+                const normalFromCss = isHoveredNow ? findNormalColorsFromSheets(activeStyleComp, el) : {};
+
+                const tHex = (isHoveredNow && normalFromCss.color) || rgbToHex(cs.color) || '#0f172a';
+                qsTextColor.value    = tHex === 'transparent' ? '#0f172a' : tHex;
+                qsTextColorHex.value = tHex;
+
+                const colorTarget = resolveColorTarget(activeStyleComp);
+                const colorEl = (colorTarget && colorTarget.getEl && colorTarget.getEl()) || el;
+                const colorCs = win.getComputedStyle(colorEl);
+                const bHex = (isHoveredNow && normalFromCss.bg) || extractBgColorFromComputed(colorCs);
+                if (!bHex || bHex === 'transparent') {
+                    qsBgColor.value    = '#ffffff';
+                    qsBgColorHex.value = 'none';
+                } else {
+                    qsBgColor.value    = bHex;
+                    qsBgColorHex.value = bHex;
+                }
+
+                const bw = parseFloat(cs.borderTopWidth) || parseFloat(cs.borderWidth) || 0;
+                const brdHex = bw > 0 ? ((isHoveredNow && normalFromCss.border) || rgbToHex(cs.borderTopColor || cs.borderColor)) : null;
+                if (!brdHex || brdHex === 'transparent') {
+                    qsBorderColor.value    = '#cbd5e1';
+                    qsBorderColorHex.value = 'none';
+                } else {
+                    qsBorderColor.value    = brdHex;
+                    qsBorderColorHex.value = brdHex;
+                }
+
+                const px = Math.round(parseFloat(cs.fontSize) || 16);
+                qsFontSize.value = px;
+
+                const wNum = parseInt(cs.fontWeight, 10) || 400;
+                const nearest = [400, 500, 600, 700, 800].reduce((prev, curr) =>
+                    Math.abs(curr - wNum) < Math.abs(prev - wNum) ? curr : prev
+                );
+                qsFontWeight.value = String(nearest);
+
+                const align = (cs.textAlign || 'left').replace('start', 'left').replace('end', 'right');
+                qsAlignBtns.forEach(b => b.classList.toggle('active', b.getAttribute('data-qs-align') === align));
+            }
+            if (isBtnEl && el) {
+                const hoverDefaults = findExistingHoverColors(activeStyleComp, el);
+                qsHoverBg.value      = hoverDefaults.bg;
+                qsHoverBgHex.value   = hoverDefaults.bg;
+                qsHoverText.value    = hoverDefaults.color;
+                qsHoverTextHex.value = hoverDefaults.color;
+            }
+            setTimeout(syncRightPanelOffset, 0);
+        }
+
+        function applyQuickStyle(prop, value) {
+            if (!activeStyleComp) return;
+            activeStyleComp.addStyle({ [prop]: value });
+        }
+
+        qsTextColor.addEventListener('input', () => {
+            qsTextColorHex.value = qsTextColor.value;
+            applyQuickStyle('color', qsTextColor.value);
+        });
+        qsTextColorHex.addEventListener('change', () => {
+            const val = qsTextColorHex.value.trim();
+            if (/^#[0-9a-fA-F]{6}$/.test(val)) {
+                qsTextColor.value = val;
+                applyQuickStyle('color', val);
+            }
+        });
+        qsBgColor.addEventListener('input', () => {
+            qsBgColorHex.value = qsBgColor.value;
+            setElementBgColor(qsBgColor.value);
+        });
+        qsBgColorHex.addEventListener('change', () => {
+            const val = qsBgColorHex.value.trim().toLowerCase();
+            if (val === 'none' || val === 'transparent') {
+                setElementBgColor('transparent');
+            } else if (/^#[0-9a-fA-F]{6}$/.test(val)) {
+                qsBgColor.value = val;
+                setElementBgColor(val);
+            }
+        });
+        qsBgClear.addEventListener('click', () => {
+            qsBgColorHex.value = 'none';
+            setElementBgColor('transparent');
+        });
+        qsBorderColor.addEventListener('input', () => {
+            qsBorderColorHex.value = qsBorderColor.value;
+            applyQuickStyle('border-color', qsBorderColor.value);
+            const el = activeStyleComp && activeStyleComp.getEl && activeStyleComp.getEl();
+            const win = editor.Canvas.getWindow();
+            if (el && win && win.getComputedStyle) {
+                const bw = parseFloat(win.getComputedStyle(el).borderTopWidth) || 0;
+                if (bw === 0) applyQuickStyle('border', '1.5px solid ' + qsBorderColor.value);
+            }
+        });
+        qsBorderColorHex.addEventListener('change', () => {
+            const val = qsBorderColorHex.value.trim().toLowerCase();
+            if (val === 'none' || val === 'transparent') {
+                applyQuickStyle('border-color', 'transparent');
+            } else if (/^#[0-9a-fA-F]{6}$/.test(val)) {
+                qsBorderColor.value = val;
+                applyQuickStyle('border-color', val);
+            }
+        });
+        qsBorderClear.addEventListener('click', () => {
+            qsBorderColorHex.value = 'none';
+            applyQuickStyle('border-color', 'transparent');
+        });
+        function updateFontSize(px) {
+            const clamped = Math.max(8, Math.min(160, parseInt(px, 10) || 16));
+            qsFontSize.value = clamped;
+            applyQuickStyle('font-size', clamped + 'px');
+        }
+        qsFontSize.addEventListener('input', () => updateFontSize(qsFontSize.value));
+        qsSizeMinus.addEventListener('click', () => updateFontSize((parseInt(qsFontSize.value, 10) || 16) - 2));
+        qsSizePlus.addEventListener('click', () => updateFontSize((parseInt(qsFontSize.value, 10) || 16) + 2));
+        qsFontWeight.addEventListener('change', () => applyQuickStyle('font-weight', qsFontWeight.value));
+        qsAlignBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const a = btn.getAttribute('data-qs-align');
+                qsAlignBtns.forEach(b => b.classList.toggle('active', b === btn));
+                applyQuickStyle('text-align', a);
+            });
+        });
+        function findExistingHoverColors(comp, el) {
+            let bg = qsBgColor.value || '#1d4ed8';
+            let color = qsTextColor.value || '#ffffff';
+            const cid = comp.getId && comp.getId();
+            // 1. Check if user already set a custom :hover rule in GrapesJS
+            if (cid) {
+                const rule = editor.CssComposer.getRule('#' + cid + ':hover');
+                if (rule) {
+                    const st = rule.getStyle() || {};
+                    if (st['background-color']) bg = rgbToHex(st['background-color']) || bg;
+                    if (st['color']) color = rgbToHex(st['color']) || color;
+                    return { bg, color };
+                }
+            }
+            // 2. Otherwise inspect existing page stylesheet :hover rules targeting THIS element directly (not child elements!)
+            const doc = editor.Canvas.getDocument && editor.Canvas.getDocument();
+            if (doc && doc.styleSheets && el) {
+                try {
+                    for (const sheet of Array.from(doc.styleSheets)) {
+                        let rules;
+                        try { rules = sheet.cssRules; } catch (e) { continue; }
+                        if (!rules) continue;
+                        for (const r of Array.from(rules)) {
+                            if (!r.selectorText || !r.selectorText.includes(':hover') || !r.style) continue;
+                            const parts = r.selectorText.split(',');
+                            let matchesSelf = false;
+                            for (const rawSel of parts) {
+                                const s = rawSel.trim();
+                                // Must end with :hover (skip descendant rules like ".cy-sec-btn:hover .cy-btn-well" or "::after")
+                                if (!s.endsWith(':hover') || s.includes('::')) continue;
+                                const baseSel = s.slice(0, -6).trim();
+                                if (!baseSel) continue;
+                                try {
+                                    if (el.matches(baseSel)) { matchesSelf = true; break; }
+                                } catch (e) {}
+                            }
+                            if (matchesSelf) {
+                                const hBg = extractBgColorFromComputed(r.style);
+                                if (hBg && hBg !== 'transparent') bg = hBg;
+                                const hCol = rgbToHex(r.style.color);
+                                if (hCol && hCol !== 'transparent') color = hCol;
+                            }
+                        }
+                    }
+                } catch (e) {}
+            }
+            return { bg, color };
+        }
+
+        function applyButtonHoverStyle(prop, val) {
+            if (!activeStyleComp) return;
+            const cid = activeStyleComp.getId();
+            if (!cid) return;
+            const sel = '#' + cid + ':hover';
+            const existing = editor.CssComposer.getRule(sel);
+            const nextStyle = existing ? Object.assign({}, existing.getStyle()) : {};
+            if (prop === 'background-color') {
+                nextStyle['background-color'] = val;
+                nextStyle['background-image'] = 'none';
+            } else {
+                nextStyle[prop] = val;
+            }
+            editor.CssComposer.setRule(sel, nextStyle);
+        }
+
+        qsHoverBg.addEventListener('input', () => {
+            qsHoverBgHex.value = qsHoverBg.value;
+            applyButtonHoverStyle('background-color', qsHoverBg.value);
+        });
+        qsHoverBgHex.addEventListener('change', () => {
+            const val = qsHoverBgHex.value.trim();
+            if (/^#[0-9a-fA-F]{6}$/.test(val)) {
+                qsHoverBg.value = val;
+                applyButtonHoverStyle('background-color', val);
+            }
+        });
+        qsHoverText.addEventListener('input', () => {
+            qsHoverTextHex.value = qsHoverText.value;
+            applyButtonHoverStyle('color', qsHoverText.value);
+        });
+        qsHoverTextHex.addEventListener('change', () => {
+            const val = qsHoverTextHex.value.trim();
+            if (/^#[0-9a-fA-F]{6}$/.test(val)) {
+                qsHoverText.value = val;
+                applyButtonHoverStyle('color', val);
+            }
+        });
+
+        qsResetBtn.addEventListener('click', () => {
+            if (!activeStyleComp) return;
+            activeStyleComp.setStyle({});
+            const cid = activeStyleComp.getId && activeStyleComp.getId();
+            if (cid) {
+                const hoverRule = editor.CssComposer.getRule('#' + cid + ':hover');
+                if (hoverRule) editor.CssComposer.remove(hoverRule);
+            }
+            setTimeout(() => setRightStylePanel(activeStyleComp), 40);
+            showToast('Reset custom styles on selected element');
+        });
+
+        // Elementor-Style Right-Side Layout Actions (Full Width / Boxed + Custom Width Slider, Columns, Padding, + Inner Section)
+        function applyCustomSectionWidth(val, unit, isFullMode) {
+            if (!activeStyleComp) return;
+            const targetVal = val + unit;
+            const styleObj = isFullMode
+                ? { 'width': '100%', 'max-width': '100%', 'margin-left': '0', 'margin-right': '0' }
+                : { 'width': '100%', 'max-width': targetVal, 'margin-left': 'auto', 'margin-right': 'auto' };
+
+            activeStyleComp.addStyle(styleObj);
+
+            // If user selected a <section> that wraps an inner container (.cy-wrap / .pb-wrap / inner-section), apply width to it too
+            const tag = (activeStyleComp.get('tagName') || '').toLowerCase();
+            if (tag === 'section') {
+                const children = activeStyleComp.components ? activeStyleComp.components().models : [];
+                if (children.length === 1) {
+                    const inner = children[0];
+                    const innerTag = (inner.get('tagName') || '').toLowerCase();
+                    if (innerTag === 'div') {
+                        inner.addStyle(styleObj);
+                    }
+                }
+            }
+        }
+
+        qsWidthBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                if (!activeStyleComp) return;
+                const mode = btn.getAttribute('data-qs-width');
+                qsWidthBtns.forEach(b => b.classList.toggle('active', b === btn));
+                if (mode === 'full') {
+                    qsWidthUnit.textContent = '%';
+                    qsWidthRange.min = '20';
+                    qsWidthRange.max = '100';
+                    qsWidthRange.step = '1';
+                    qsWidthRange.value = '100';
+                    qsWidthVal.value = '100';
+                    applyCustomSectionWidth(100, '%', true);
+                    showToast('Set to Full Width (100%)');
+                } else {
+                    qsWidthUnit.textContent = 'px';
+                    qsWidthRange.min = '320';
+                    qsWidthRange.max = '1920';
+                    qsWidthRange.step = '10';
+                    qsWidthRange.value = '1180';
+                    qsWidthVal.value = '1180';
+                    applyCustomSectionWidth(1180, 'px', false);
+                    showToast('Set to Boxed (1180px centered)');
+                }
+            });
+        });
+
+        qsWidthRange.addEventListener('input', () => {
+            const val  = qsWidthRange.value;
+            const unit = qsWidthUnit.textContent.trim();
+            qsWidthVal.value = val;
+            const isFull = unit === '%' && Number(val) >= 100;
+            qsWidthBtns.forEach(b => b.classList.toggle('active', b.getAttribute('data-qs-width') === (isFull ? 'full' : 'boxed')));
+            applyCustomSectionWidth(val, unit, isFull);
+        });
+
+        qsWidthVal.addEventListener('input', () => {
+            const unit = qsWidthUnit.textContent.trim();
+            const num  = parseInt(qsWidthVal.value, 10);
+            if (!num || num < 20) return;
+            qsWidthRange.value = String(Math.min(Number(qsWidthRange.max), Math.max(Number(qsWidthRange.min), num)));
+            const isFull = unit === '%' && num >= 100;
+            qsWidthBtns.forEach(b => b.classList.toggle('active', b.getAttribute('data-qs-width') === (isFull ? 'full' : 'boxed')));
+            applyCustomSectionWidth(num, unit, isFull);
+        });
+
+        qsWidthUnit.addEventListener('click', () => {
+            const isPx = qsWidthUnit.textContent.trim() === 'px';
+            if (isPx) {
+                qsWidthUnit.textContent = '%';
+                qsWidthRange.min = '20';
+                qsWidthRange.max = '100';
+                qsWidthRange.step = '1';
+                qsWidthRange.value = '100';
+                qsWidthVal.value = '100';
+                applyCustomSectionWidth(100, '%', true);
+            } else {
+                qsWidthUnit.textContent = 'px';
+                qsWidthRange.min = '320';
+                qsWidthRange.max = '1920';
+                qsWidthRange.step = '10';
+                qsWidthRange.value = '1180';
+                qsWidthVal.value = '1180';
+                applyCustomSectionWidth(1180, 'px', false);
+            }
+        });
+
+        qsColsBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                if (!activeStyleComp) return;
+                const n = parseInt(btn.getAttribute('data-qs-cols'), 10) || 1;
+                qsColsBtns.forEach(b => b.classList.toggle('active', b === btn));
+                activeStyleComp.addStyle({
+                    'display': 'grid',
+                    'grid-template-columns': `repeat(${n}, minmax(0, 1fr))`,
+                    'gap': '24px'
+                });
+                showToast('Switched layout to ' + n + ' column' + (n > 1 ? 's' : ''));
+            });
+        });
+
+        qsPadBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                if (!activeStyleComp) return;
+                const pad = btn.getAttribute('data-qs-pad');
+                qsPadBtns.forEach(b => b.classList.toggle('active', b === btn));
+                activeStyleComp.addStyle({ 'padding-top': pad, 'padding-bottom': pad });
+                showToast('Section padding set to ' + pad);
+            });
+        });
+
+        const INNER_SECTION_HTML = '<div data-el="inner-section" style="width:100%;max-width:1180px;margin:20px auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;"><div data-el="column" style="padding:20px;border:1px dashed #cbd5e1;border-radius:12px;background:#ffffff;"><h3 style="margin:0 0 8px;font-size:20px;font-weight:700;color:#0f172a;">Inner Column 1</h3><p style="margin:0;font-size:15px;color:#111111;line-height:1.6;">Click here to edit or add Title, Paragraph, or Image widgets.</p></div><div data-el="column" style="padding:20px;border:1px dashed #cbd5e1;border-radius:12px;background:#ffffff;"><h3 style="margin:0 0 8px;font-size:20px;font-weight:700;color:#0f172a;">Inner Column 2</h3><p style="margin:0;font-size:15px;color:#111111;line-height:1.6;">Click here to edit or add Title, Paragraph, or Image widgets.</p></div></div>';
+
+        qsAddInnerSec.addEventListener('click', () => {
+            if (!activeStyleComp) return;
+            const res = activeStyleComp.append(INNER_SECTION_HTML);
+            const added = Array.isArray(res) ? res[0] : res;
+            if (added) {
+                editor.select(added);
+                const el = added.getEl && added.getEl();
+                if (el && el.scrollIntoView) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+            showToast('Added Inner Section inside selected section!');
+        });
+
+        // Direct Background Photo Upload + Library + Clear for any selected Section / Box
+        const qsBgFileInput   = document.getElementById('qsBgFileInput');
+        const qsBgUploadBtn   = document.getElementById('qsBgUploadBtn');
+        const qsBgLibBtn      = document.getElementById('qsBgLibBtn');
+        const qsBgImgClearBtn = document.getElementById('qsBgImgClearBtn');
+
+        qsBgUploadBtn.addEventListener('click', () => qsBgFileInput.click());
+        qsBgFileInput.addEventListener('change', () => {
+            const file = qsBgFileInput.files && qsBgFileInput.files[0];
+            qsBgFileInput.value = '';
+            if (!file || !activeStyleComp) return;
+            qsBgUploadBtn.textContent = 'Uploading...';
+            qsBgUploadBtn.disabled = true;
+
+            const fd = new FormData();
+            fd.append('files[]', file);
+            const xhr = new XMLHttpRequest();
+            xhr.open('POST', 'api/upload-image.php', true);
+            xhr.onload = () => {
+                qsBgUploadBtn.textContent = '+ Upload';
+                qsBgUploadBtn.disabled = false;
+                let data = {};
+                try { data = JSON.parse(xhr.responseText || '{}'); } catch (e) {}
+                if (xhr.status >= 200 && xhr.status < 300 && data.data && data.data[0] && data.data[0].src) {
+                    const url = data.data[0].src;
+                    activeStyleComp.addStyle({
+                        'background-image': `url("${url}")`,
+                        'background-size': 'cover',
+                        'background-position': 'center center',
+                        'background-repeat': 'no-repeat'
+                    });
+                    editor.AssetManager.add({ src: url, name: data.data[0].file || file.name });
+                    showToast('Background photo uploaded & applied!');
+                } else {
+                    showToast('Upload failed: ' + (data.errors ? data.errors.join(', ') : (data.error || 'Try another image')));
+                }
+            };
+            xhr.onerror = () => {
+                qsBgUploadBtn.textContent = '+ Upload';
+                qsBgUploadBtn.disabled = false;
+                showToast('Network error while uploading background photo');
+            };
+            xhr.send(fd);
+        });
+
+        qsBgLibBtn.addEventListener('click', () => {
+            if (!activeStyleComp) return;
+            editor.AssetManager.open({
+                select(asset, complete) {
+                    const url = asset.getSrc();
+                    if (activeStyleComp && url) {
+                        activeStyleComp.addStyle({
+                            'background-image': `url("${url}")`,
+                            'background-size': 'cover',
+                            'background-position': 'center center',
+                            'background-repeat': 'no-repeat'
+                        });
+                        showToast('Background photo updated from Library!');
+                    }
+                    if (complete) editor.AssetManager.close();
+                }
+            });
+        });
+
+        qsBgImgClearBtn.addEventListener('click', () => {
+            if (!activeStyleComp) return;
+            activeStyleComp.addStyle({ 'background-image': 'none' });
+            showToast('Background photo removed');
+        });
+
+        // Elementor-Style Bottom Canvas Structure Bar + Inline Dashed "+ Add New Section" Box Above Footer
+        function insertSectionBeforeFooter(html) {
+            const wrapper = editor.getWrapper();
+            const children = wrapper && wrapper.components ? wrapper.components().models : [];
+            let footerIdx = -1;
+            for (let i = children.length - 1; i >= 0; i--) {
+                const tag = (children[i].get('tagName') || '').toLowerCase();
+                if (tag === 'footer') {
+                    footerIdx = i;
+                    break;
+                }
+            }
+            if (footerIdx !== -1) {
+                const res = wrapper.components().add(html, { at: footerIdx });
+                return Array.isArray(res) ? res[0] : res;
+            }
+            const res = editor.addComponents(html);
+            return Array.isArray(res) ? res[0] : res;
+        }
+
+        function createStructureSection(type) {
+            hideEmptyPicker();
+            ensureBaseCss();
+            let html = '';
+            if (type === 'full') {
+                html = '<section data-el="section-full" style="width:100%;padding:64px 32px;background:#f8fafc;"><div data-el="inner-section" style="width:100%;max-width:100%;"><h2 style="margin:0 0 12px;font-size:34px;font-weight:800;color:#0f172a;">Full-Width Section</h2><p style="margin:0;font-size:16px;color:#111111;line-height:1.65;">Full-width edge-to-edge section. Use the right panel to switch Width, Columns, Background, or add an Inner Section.</p></div></section>';
+            } else {
+                const cols = parseInt(type, 10) || 1;
+                const colBoxes = Array.from({ length: cols }).map((_, i) =>
+                    `<div data-el="column" style="padding:22px;border:1px dashed #cbd5e1;border-radius:12px;background:#ffffff;"><h3 style="margin:0 0 8px;font-size:20px;font-weight:700;color:#0f172a;">Column ${i + 1}</h3><p style="margin:0;font-size:15px;color:#111111;line-height:1.6;">Click to edit or insert Title, Paragraph, or Image.</p></div>`
+                ).join('');
+                html = `<section data-el="section" style="width:100%;padding:64px 24px;background:#ffffff;"><div data-el="inner-section" style="width:100%;max-width:1180px;margin:0 auto;display:grid;grid-template-columns:repeat(${cols},minmax(0,1fr));gap:24px;">${colBoxes}</div></section>`;
+            }
+            const added = insertSectionBeforeFooter(html);
+            if (added) {
+                editor.select(added);
+                const el = added.getEl && added.getEl();
+                if (el && el.scrollIntoView) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+            setTimeout(ensureCanvasEndAddBox, 80);
+            showToast(type === 'full' ? 'Added Full-Width Section' : ('Added ' + type + '-Column Section'));
+        }
+
+        // Inject Elementor-style dashed "+ Add New Section" box inside canvas right above <footer> (editor-only, never saved!)
+        function ensureCanvasEndAddBox() {
+            if (currentType !== 'page') return;
+            const doc = editor.Canvas.getDocument && editor.Canvas.getDocument();
+            if (!doc || !doc.body) return;
+
+            let styleEl = doc.getElementById('pb-end-add-style');
+            if (!styleEl) {
+                styleEl = doc.createElement('style');
+                styleEl.id = 'pb-end-add-style';
+                styleEl.textContent = `
+                    #pbCanvasEndAdd {
+                        max-width: 1120px;
+                        margin: 28px auto;
+                        padding: 28px 20px;
+                        border: 2px dashed #93c5fd;
+                        border-radius: 16px;
+                        background: linear-gradient(180deg, #f8fbff 0%, #eff6ff 100%);
+                        text-align: center;
+                        font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+                        display: flex;
+                        flex-direction: column;
+                        align-items: center;
+                        gap: 12px;
+                        transition: border-color 0.16s ease, box-shadow 0.16s ease;
+                    }
+                    #pbCanvasEndAdd:hover {
+                        border-color: #2563eb;
+                        box-shadow: 0 8px 24px rgba(37, 99, 235, 0.1);
+                    }
+                    #pbCanvasEndAdd .pb-ea-head {
+                        display: flex;
+                        align-items: center;
+                        gap: 9px;
+                        font-size: 14px;
+                        font-weight: 800;
+                        color: #1e3a8a;
+                    }
+                    #pbCanvasEndAdd .pb-ea-plus {
+                        width: 30px;
+                        height: 30px;
+                        border-radius: 999px;
+                        background: #2563eb;
+                        color: #ffffff;
+                        display: inline-flex;
+                        align-items: center;
+                        justify-content: center;
+                        font-size: 18px;
+                        font-weight: 700;
+                        line-height: 1;
+                    }
+                    #pbCanvasEndAdd .pb-ea-btns {
+                        display: flex;
+                        align-items: center;
+                        justify-content: center;
+                        gap: 8px;
+                        flex-wrap: wrap;
+                    }
+                    #pbCanvasEndAdd .pb-ea-btn {
+                        padding: 8px 14px;
+                        border-radius: 999px;
+                        border: 1px solid #bfdbfe;
+                        background: #ffffff;
+                        color: #1d4ed8;
+                        font-family: inherit;
+                        font-size: 12.5px;
+                        font-weight: 700;
+                        cursor: pointer;
+                        transition: all 0.14s ease;
+                    }
+                    #pbCanvasEndAdd .pb-ea-btn:hover {
+                        background: #2563eb;
+                        border-color: #2563eb;
+                        color: #ffffff;
+                        transform: translateY(-1px);
+                    }
+                `;
+                doc.head.appendChild(styleEl);
+            }
+
+            let box = doc.getElementById('pbCanvasEndAdd');
+            if (!box) {
+                box = doc.createElement('div');
+                box.id = 'pbCanvasEndAdd';
+                box.setAttribute('data-gjs-highlightable', 'false');
+                box.setAttribute('data-gjs-selectable', 'false');
+                box.setAttribute('data-gjs-hoverable', 'false');
+                box.innerHTML = `
+                    <div class="pb-ea-head"><span class="pb-ea-plus">+</span><span>Add New Section</span></div>
+                    <div class="pb-ea-btns">
+                        <button type="button" class="pb-ea-btn" data-ea="full">+ Full Width</button>
+                        <button type="button" class="pb-ea-btn" data-ea="1">+ 1 Column</button>
+                        <button type="button" class="pb-ea-btn" data-ea="2">+ 2 Columns</button>
+                        <button type="button" class="pb-ea-btn" data-ea="3">+ 3 Columns</button>
+                        <button type="button" class="pb-ea-btn" data-ea="4">+ 4 Columns</button>
+                    </div>`;
+                box.querySelectorAll('[data-ea]').forEach(b => {
+                    b.addEventListener('click', (e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        createStructureSection(b.getAttribute('data-ea'));
+                    });
+                });
+            }
+
+            const footerEl = doc.body.querySelector('footer');
+            if (footerEl && footerEl.parentNode) {
+                footerEl.parentNode.insertBefore(box, footerEl);
+            } else {
+                doc.body.appendChild(box);
+            }
+        }
+
+        editor.on('canvas:frame:load', () => setTimeout(ensureCanvasEndAddBox, 180));
+        editor.on('component:add', () => setTimeout(ensureCanvasEndAddBox, 120));
+
+        document.querySelectorAll('[data-el-struct]').forEach(btn => {
+            btn.addEventListener('click', () => createStructureSection(btn.getAttribute('data-el-struct')));
+        });
+
+        // Elementor-Style Top-Center Floating Handle Above Every <section>
+        const pbSecHandle     = document.getElementById('pbSecHandle');
+        const pbSecAddPopover = document.getElementById('pbSecAddPopover');
+        let activeHandleSec   = null;
+        let hideHandleTimer   = null;
+
+        function buildStructureHtml(type) {
+            if (type === 'full') {
+                return '<section data-el="section-full" style="width:100%;padding:64px 32px;background:#f8fafc;"><div data-el="inner-section" style="width:100%;max-width:100%;"><h2 style="margin:0 0 12px;font-size:34px;font-weight:800;color:#0f172a;">Full-Width Section</h2><p style="margin:0;font-size:16px;color:#111111;line-height:1.65;">Full-width edge-to-edge section. Use the right panel to customize Width, Columns, Background, or add an Inner Section.</p></div></section>';
+            }
+            const cols = parseInt(type, 10) || 1;
+            const colBoxes = Array.from({ length: cols }).map((_, i) =>
+                `<div data-el="column" style="padding:22px;border:1px dashed #cbd5e1;border-radius:12px;background:#ffffff;"><h3 style="margin:0 0 8px;font-size:20px;font-weight:700;color:#0f172a;">Column ${i + 1}</h3><p style="margin:0;font-size:15px;color:#111111;line-height:1.6;">Click to edit or insert Title, Paragraph, or Image.</p></div>`
+            ).join('');
+            return `<section data-el="section" style="width:100%;padding:64px 24px;background:#ffffff;"><div data-el="inner-section" style="width:100%;max-width:1180px;margin:0 auto;display:grid;grid-template-columns:repeat(${cols},minmax(0,1fr));gap:24px;">${colBoxes}</div></section>`;
+        }
+
+        function findParentSection(comp) {
+            let cur = comp;
+            while (cur) {
+                const tag = (cur.get('tagName') || '').toLowerCase();
+                if (tag === 'section') return cur;
+                cur = cur.parent && cur.parent();
+            }
+            return null;
+        }
+
+        function positionSectionHandle(secComp) {
+            if (!secComp) {
+                pbSecHandle.classList.remove('visible');
+                pbSecAddPopover.classList.remove('open');
+                return;
+            }
+            const el = secComp.getEl && secComp.getEl();
+            const frameEl = editor.Canvas.getFrameEl && editor.Canvas.getFrameEl();
+            if (!el || !frameEl) return;
+
+            const elRect    = el.getBoundingClientRect();
+            const frameRect = frameEl.getBoundingClientRect();
+            const wrapRect  = canvasWrapEl.getBoundingClientRect();
+
+            const topPos  = (frameRect.top - wrapRect.top) + elRect.top;
+            const leftPos = (frameRect.left - wrapRect.left) + elRect.left + (elRect.width / 2);
+
+            if (topPos < -40 || topPos > wrapRect.height + 20) {
+                pbSecHandle.classList.remove('visible');
+                return;
+            }
+            pbSecHandle.style.top  = Math.max(28, topPos) + 'px';
+            pbSecHandle.style.left = Math.max(120, Math.min(wrapRect.width - 320, leftPos)) + 'px';
+            pbSecHandle.classList.add('visible');
+        }
+
+        function showHandleForSection(secComp) {
+            if (!secComp) return;
+            clearTimeout(hideHandleTimer);
+            activeHandleSec = secComp;
+            positionSectionHandle(secComp);
+        }
+
+        function scheduleHideHandle() {
+            clearTimeout(hideHandleTimer);
+            hideHandleTimer = setTimeout(() => {
+                if (!pbSecHandle.matches(':hover')) {
+                    const selSec = findParentSection(editor.getSelected());
+                    if (selSec) {
+                        activeHandleSec = selSec;
+                        positionSectionHandle(selSec);
+                    } else {
+                        pbSecHandle.classList.remove('visible');
+                        pbSecAddPopover.classList.remove('open');
+                    }
+                }
+            }, 260);
+        }
+
+        editor.on('component:hovered', (comp) => {
+            const sec = findParentSection(comp);
+            if (sec) showHandleForSection(sec);
+        });
+        editor.on('component:selected', (comp) => {
+            const sec = findParentSection(comp);
+            if (sec) showHandleForSection(sec);
+            else scheduleHideHandle();
+        });
+        editor.on('canvas:frame:load', () => {
+            const win = editor.Canvas.getWindow();
+            if (win) {
+                win.addEventListener('scroll', () => {
+                    if (activeHandleSec && pbSecHandle.classList.contains('visible')) {
+                        positionSectionHandle(activeHandleSec);
+                    }
+                }, { passive: true });
+            }
+        });
+        pbSecHandle.addEventListener('mouseenter', () => clearTimeout(hideHandleTimer));
+        pbSecHandle.addEventListener('mouseleave', scheduleHideHandle);
+
+        document.getElementById('pbSecAddAboveBtn').addEventListener('click', () => {
+            pbSecAddPopover.classList.toggle('open');
+        });
+        document.querySelectorAll('[data-sec-above]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                if (!activeHandleSec || !activeHandleSec.parent()) return;
+                const type = btn.getAttribute('data-sec-above');
+                const idx  = activeHandleSec.index();
+                const res  = activeHandleSec.parent().components().add(buildStructureHtml(type), { at: idx });
+                const added = Array.isArray(res) ? res[0] : res;
+                pbSecAddPopover.classList.remove('open');
+                if (added) {
+                    editor.select(added);
+                    showHandleForSection(added);
+                    const el = added.getEl && added.getEl();
+                    if (el && el.scrollIntoView) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
+                showToast(type === 'full' ? 'Added Full-Width Section above' : ('Added ' + type + '-Col Section above'));
+            });
+        });
+
+        document.getElementById('pbSecInnerBtn').addEventListener('click', () => {
+            if (!activeHandleSec) return;
+            pbSecAddPopover.classList.remove('open');
+            const res = activeHandleSec.append(INNER_SECTION_HTML);
+            const added = Array.isArray(res) ? res[0] : res;
+            if (added) {
+                editor.select(added);
+                const el = added.getEl && added.getEl();
+                if (el && el.scrollIntoView) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+            showToast('Added Inner Section inside this section');
+        });
+
+        document.getElementById('pbSecDupBtn').addEventListener('click', () => {
+            if (!activeHandleSec || !activeHandleSec.parent()) return;
+            pbSecAddPopover.classList.remove('open');
+            const clone = activeHandleSec.clone();
+            const idx   = activeHandleSec.index();
+            activeHandleSec.parent().components().add(clone, { at: idx + 1 });
+            editor.select(clone);
+            showHandleForSection(clone);
+            showToast('Section duplicated!');
+        });
+
+        document.getElementById('pbSecDelBtn').addEventListener('click', () => {
+            if (!activeHandleSec) return;
+            pbSecAddPopover.classList.remove('open');
+            if (confirm('Delete this section?')) {
+                activeHandleSec.remove();
+                activeHandleSec = null;
+                pbSecHandle.classList.remove('visible');
+                showToast('Section deleted');
+            }
+        });
 
         editor.on('component:selected', (comp) => {
             const tag = (comp.get('tagName') || 'element').toLowerCase();
+            const isImg = tag === 'img' || comp.get('type') === 'image';
             const svgTarget = findTargetSvg(comp);
             const niceName = FRIENDLY_NAMES[tag] || (comp.getName ? comp.getName() : tag.toUpperCase());
             selNameEl.textContent = 'Editing: ' + (svgTarget && (tag === 'svg' || tag === 'path' || tag === 'polygon' || tag === 'circle' || tag === 'rect' || tag === 'polyline') ? 'SVG Icon' : niceName);
             selActionsEl.style.display = 'flex';
             selBtnSvg.style.display = svgTarget ? 'inline-flex' : 'none';
-            if (svgTarget) {
-                selHintEl.textContent = 'Click "SVG" above or "Icon / SVG" in top bar to swap icon';
-            } else if (tag === 'a') {
-                selHintEl.textContent = 'Open "Motion" tab to set Link URL, Hover & Scroll FX';
-            } else if (tag === 'section' || tag === 'div') {
-                selHintEl.textContent = 'Click "BG" for photo, or "Motion" for Parallax Scroll';
+
+            if (isImg) {
+                setRightStylePanel(null);
+                setRightImagePanel(comp);
+                selHintEl.textContent = 'Upload a new photo or pick from Library above';
             } else {
-                selHintEl.textContent = 'Double-click text to type, or use Style & Motion tabs';
+                setRightImagePanel(null);
+                setRightStylePanel(comp);
+                if (svgTarget) {
+                    selHintEl.textContent = 'Click "SVG" above or "Icon / SVG" in top bar to swap icon';
+                } else if (tag === 'a') {
+                    selHintEl.textContent = 'Open "Motion" tab to set Link URL, Hover & Scroll FX';
+                } else if (tag === 'section' || tag === 'div') {
+                    selHintEl.textContent = 'Click "BG" for photo, or "Motion" for Parallax Scroll';
+                } else {
+                    selHintEl.textContent = 'Double-click text to type, or use Style & Motion tabs';
+                }
             }
         });
 
@@ -1179,6 +3128,8 @@ $liveUrl  = $pageSlug === 'home' ? '../index.php' : '../index.php?page=' . urlen
                 selNameEl.textContent = 'Click any item on the page';
                 selActionsEl.style.display = 'none';
                 selBtnSvg.style.display = 'none';
+                setRightImagePanel(null);
+                setRightStylePanel(null);
                 selHintEl.textContent = 'Tip: Use Style for colors & Motion for Parallax / Scroll FX';
             }
         });
@@ -1293,10 +3244,121 @@ $liveUrl  = $pageSlug === 'home' ? '../index.php' : '../index.php?page=' . urlen
         }
 
         function ensureBaseCss() {
-            if (!editor.getCss() || editor.getCss().trim().length < 20) {
-                editor.setStyle(BASE_CSS);
+            if (!preservedBaseCss && (!editor.getCss() || editor.getCss().trim().length < 20)) {
+                preservedBaseCss = BASE_CSS;
+                injectPreservedCss(preservedBaseCss);
             }
         }
+
+        // Elementor-Style Widgets (click to insert into/after selected element)
+        const WIDGETS = [
+            {
+                name: 'Full Section',
+                icon: '<rect x="2" y="5" width="20" height="14" rx="2"/><line x1="6" y1="12" x2="18" y2="12"/>',
+                html: '<section data-el="section-full" style="width:100%;padding:64px 32px;background:#f8fafc;"><div data-el="inner-section" style="width:100%;max-width:100%;"><h2 style="margin:0 0 12px;font-size:34px;font-weight:800;color:#0f172a;">Full-Width Section</h2><p style="margin:0;font-size:16px;color:#111111;line-height:1.65;">Edge-to-edge full-width section. Click any widget on the left or "+ Add Inner Section" on the right.</p></div></section>'
+            },
+            {
+                name: 'Inner Section',
+                icon: '<rect x="3" y="4" width="18" height="16" rx="2"/><line x1="12" y1="4" x2="12" y2="20"/>',
+                html: INNER_SECTION_HTML
+            },
+            {
+                name: 'Title',
+                icon: '<path d="M4 6h16"/><path d="M12 6v12"/><path d="M8 18h8"/>',
+                html: '<h2 style="margin:12px 0;font-size:32px;font-weight:800;color:#0f172a;line-height:1.2;">Add Your Heading Title</h2>'
+            },
+            {
+                name: 'Paragraph',
+                icon: '<line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="14" y2="18"/>',
+                html: '<p style="margin:10px 0;font-size:16px;line-height:1.65;color:#111111;">Write your paragraph text here. Click on this block to edit text, size, and color from the right panel.</p>'
+            },
+            {
+                name: 'Image',
+                icon: '<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/>',
+                html: '<img src="https://images.unsplash.com/photo-1550751827-4bd374c3f58b?auto=format&fit=crop&w=1000&q=80" alt="CyStar Photo" style="width:100%;max-width:640px;height:auto;border-radius:12px;display:block;margin:12px 0;object-fit:cover;">'
+            },
+            {
+                name: 'Button',
+                icon: '<rect x="3" y="7" width="18" height="10" rx="5"/><line x1="8" y1="12" x2="16" y2="12"/>',
+                html: '<a href="#" style="display:inline-block;padding:12px 24px;border-radius:999px;background:#2563eb;color:#ffffff;font-weight:700;font-size:14px;text-decoration:none;margin:10px 0;">Click Here</a>'
+            },
+            {
+                name: 'Icon Box',
+                icon: '<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>',
+                html: '<div style="padding:22px;border:1px solid #e2e8f0;border-radius:14px;background:#ffffff;margin:12px 0;"><div style="width:42px;height:42px;border-radius:10px;background:#eff6ff;color:#2563eb;display:flex;align-items:center;justify-content:center;margin-bottom:12px;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div><h3 style="margin:0 0 8px;font-size:19px;font-weight:700;color:#0f172a;">Feature Title</h3><p style="margin:0;font-size:14.5px;color:#334155;line-height:1.6;">Short description for this highlight or research item.</p></div>'
+            },
+            {
+                name: 'Divider',
+                icon: '<line x1="3" y1="12" x2="21" y2="12"/>',
+                html: '<hr style="border:none;border-top:1px solid #cbd5e1;margin:22px 0;width:100%;">'
+            },
+            {
+                name: 'Spacer',
+                icon: '<polyline points="8 6 12 2 16 6"/><polyline points="8 18 12 22 16 18"/><line x1="12" y1="2" x2="12" y2="22"/>',
+                html: '<div style="height:48px;width:100%;"></div>'
+            },
+            {
+                name: '2 Columns',
+                icon: '<rect x="3" y="4" width="7" height="16" rx="1"/><rect x="14" y="4" width="7" height="16" rx="1"/>',
+                html: '<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;margin:16px 0;"><div style="padding:20px;border:1px dashed #cbd5e1;border-radius:12px;"><h3 style="margin:0 0 8px;font-size:20px;color:#0f172a;">Column 1</h3><p style="margin:0;font-size:15px;color:#334155;">Add text or images here.</p></div><div style="padding:20px;border:1px dashed #cbd5e1;border-radius:12px;"><h3 style="margin:0 0 8px;font-size:20px;color:#0f172a;">Column 2</h3><p style="margin:0;font-size:15px;color:#334155;">Add text or images here.</p></div></div>'
+            },
+            {
+                name: '3 Columns',
+                icon: '<rect x="2" y="4" width="5" height="16" rx="1"/><rect x="9.5" y="4" width="5" height="16" rx="1"/><rect x="17" y="4" width="5" height="16" rx="1"/>',
+                html: '<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin:16px 0;"><div style="padding:18px;border:1px dashed #cbd5e1;border-radius:12px;"><h3 style="margin:0 0 6px;font-size:18px;color:#0f172a;">Column 1</h3><p style="margin:0;font-size:14px;color:#334155;">Edit content here.</p></div><div style="padding:18px;border:1px dashed #cbd5e1;border-radius:12px;"><h3 style="margin:0 0 6px;font-size:18px;color:#0f172a;">Column 2</h3><p style="margin:0;font-size:14px;color:#334155;">Edit content here.</p></div><div style="padding:18px;border:1px dashed #cbd5e1;border-radius:12px;"><h3 style="margin:0 0 6px;font-size:18px;color:#0f172a;">Column 3</h3><p style="margin:0;font-size:14px;color:#334155;">Edit content here.</p></div></div>'
+            },
+            {
+                name: 'Section',
+                icon: '<rect x="3" y="5" width="18" height="14" rx="2"/><line x1="7" y1="10" x2="17" y2="10"/><line x1="7" y1="14" x2="13" y2="14"/>',
+                html: '<section style="padding:64px 24px;background:#ffffff;"><div style="max-width:1140px;margin:0 auto;"><h2 style="margin:0 0 12px;font-size:32px;font-weight:800;color:#0f172a;">New Section</h2><p style="margin:0;font-size:16px;color:#111111;line-height:1.65;">Click inside this section and use Widgets on the left to add Title, Paragraph, Image, or Columns.</p></div></section>'
+            }
+        ];
+
+        function addWidgetToPage(widget) {
+            hideEmptyPicker();
+            ensureBaseCss();
+            const sel = editor.getSelected();
+            let added = null;
+
+            const isTopSection = widget.name === 'Section' || widget.name === 'Full Section';
+            if (sel && !isTopSection) {
+                const tag = (sel.get('tagName') || '').toLowerCase();
+                const containerTags = ['section', 'div', 'article', 'main', 'header', 'footer', 'aside'];
+                if (containerTags.includes(tag)) {
+                    const res = sel.append(widget.html);
+                    added = Array.isArray(res) ? res[0] : res;
+                } else if (sel.parent()) {
+                    const idx = sel.index();
+                    const res = sel.parent().components().add(widget.html, { at: idx + 1 });
+                    added = Array.isArray(res) ? res[0] : res;
+                }
+            }
+
+            if (!added) {
+                const wrapped = isTopSection
+                    ? widget.html
+                    : `<section style="padding:32px 24px;"><div style="max-width:1180px;margin:0 auto;">${widget.html}</div></section>`;
+                const res = editor.addComponents(wrapped);
+                added = Array.isArray(res) ? res[0] : res;
+            }
+
+            if (added) {
+                editor.select(added);
+                const el = added.getEl && added.getEl();
+                if (el && el.scrollIntoView) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+            showToast('Added "' + widget.name + '" widget — edit on the right panel');
+        }
+
+        const widgetListEl = document.getElementById('widgetList');
+        WIDGETS.forEach(w => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'pb-widget-tile';
+            btn.innerHTML = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${w.icon}</svg><span>${w.name}</span>`;
+            btn.addEventListener('click', () => addWidgetToPage(w));
+            widgetListEl.appendChild(btn);
+        });
 
         function addSectionToPage(sec) {
             hideEmptyPicker();
@@ -1316,8 +3378,10 @@ $liveUrl  = $pageSlug === 'home' ? '../index.php' : '../index.php?page=' . urlen
                 }
             }
             hideEmptyPicker();
+            preservedBaseCss = BASE_CSS;
+            injectPreservedCss(preservedBaseCss);
             editor.setComponents(tpl.html);
-            editor.setStyle(BASE_CSS);
+            editor.setStyle('');
             showToast('Applied "' + tpl.title + '" template');
         }
 
@@ -1364,22 +3428,56 @@ $liveUrl  = $pageSlug === 'home' ? '../index.php' : '../index.php?page=' . urlen
             btnToggleLeft.classList.toggle('is-active', !leftPanel.classList.contains('collapsed'));
         });
 
+        const currentType = <?php echo json_encode($itemType); ?>;
         const currentSlug = <?php echo json_encode($pageSlug); ?>;
-        const apiBase = 'api/save-page.php?page=' + encodeURIComponent(currentSlug);
+        const apiBase = 'api/save-page.php?type=' + encodeURIComponent(currentType) + '&page=' + encodeURIComponent(currentSlug);
+        const GJS_MARKER = '/* __PB_GJS_EDITS__ */';
+        let preservedBaseCss = '';
 
-        // Load saved JSON from PHP API
+        function injectPreservedCss(cssText) {
+            const doc = editor.Canvas.getDocument();
+            if (!doc || !doc.head) return;
+            let styleEl = doc.getElementById('pb-preserved-css');
+            if (!styleEl) {
+                styleEl = doc.createElement('style');
+                styleEl.id = 'pb-preserved-css';
+                doc.head.insertBefore(styleEl, doc.head.firstChild);
+            }
+            // Editor-only helper: pause 3D floating motion on .cy-iso-layer so the top layer & SVG icon are always easy to click & select
+            const editorOnlyFix = '\n/* editor-only hit-test helper */\n.cy-iso-layer { animation: none !important; }\n.cy-iso-l3 { z-index: 10 !important; pointer-events: auto !important; }\n.cy-iso-l3 svg { pointer-events: auto !important; cursor: pointer !important; }\n';
+            styleEl.textContent = (cssText || '') + editorOnlyFix;
+        }
+
+        editor.on('canvas:frame:load', () => {
+            if (preservedBaseCss) injectPreservedCss(preservedBaseCss);
+        });
+
+        // Load saved JSON from PHP API (always uses latest html + css so custom design is never lost)
         async function loadPage() {
             try {
                 const res = await fetch(apiBase + '&action=load');
                 const data = await res.json();
                 if (data.status === 'ok' && data.page) {
                     document.getElementById('pageTitle').value = data.page.title || currentSlug;
-                    if (data.page.gjs_data) {
-                        editor.loadProjectData(data.page.gjs_data);
-                    } else {
+
+                    const fullCss = String(data.page.css || BASE_CSS);
+                    const markerIdx = fullCss.indexOf(GJS_MARKER);
+                    if (markerIdx !== -1) {
+                        preservedBaseCss = fullCss.slice(0, markerIdx).trim();
+                        const gjsEditsCss = fullCss.slice(markerIdx + GJS_MARKER.length).trim();
                         editor.setComponents(data.page.html || '');
-                        editor.setStyle(data.page.css || BASE_CSS);
+                        editor.setStyle(gjsEditsCss);
+                    } else {
+                        preservedBaseCss = fullCss;
+                        editor.setComponents(data.page.html || '');
+                        editor.setStyle('');
                     }
+                    injectPreservedCss(preservedBaseCss);
+                    setTimeout(() => {
+                        injectPreservedCss(preservedBaseCss);
+                        ensureCanvasEndAddBox();
+                    }, 180);
+
                     populateRevisions(data.revisions || []);
 
                     // Show inside-page template picker if this is a brand-new empty page
@@ -1400,16 +3498,21 @@ $liveUrl  = $pageSlug === 'home' ? '../index.php' : '../index.php?page=' . urlen
                 revs.map(r => `<option value="${r}">Restore: ${r.replace('.json', '')}</option>`).join('');
         }
 
-        // Save & Publish
+        // Save & Publish (preserves 100% of custom page CSS + appends any GrapesJS visual style edits)
         document.getElementById('btnSave').addEventListener('click', async () => {
             const btn = document.getElementById('btnSave');
             btn.textContent = 'Saving...';
             try {
+                const gjsEditsCss = (editor.getCss() || '').trim();
+                const mergedCss = preservedBaseCss
+                    ? (gjsEditsCss ? preservedBaseCss + '\n\n' + GJS_MARKER + '\n' + gjsEditsCss : preservedBaseCss)
+                    : gjsEditsCss;
+
                 const payload = {
                     title: document.getElementById('pageTitle').value || currentSlug,
                     html: editor.getHtml(),
-                    css: editor.getCss(),
-                    gjs_data: editor.getProjectData()
+                    css: mergedCss,
+                    gjs_data: null
                 };
                 const res = await fetch(apiBase + '&action=save', {
                     method: 'POST',
@@ -1485,9 +3588,63 @@ $liveUrl  = $pageSlug === 'home' ? '../index.php' : '../index.php?page=' . urlen
             });
         });
 
-        // Undo / Redo
-        document.getElementById('btnUndo').addEventListener('click', () => editor.UndoManager.undo());
-        document.getElementById('btnRedo').addEventListener('click', () => editor.UndoManager.redo());
+        // Undo / Redo (Toolbar buttons + Ctrl+Z / Ctrl+Y / Ctrl+Shift+Z keyboard shortcuts)
+        function runBuilderUndo() {
+            if (editor.UndoManager.hasUndo()) {
+                editor.UndoManager.undo();
+                const sel = editor.getSelected();
+                if (sel) {
+                    const tag = (sel.get('tagName') || '').toLowerCase();
+                    if (tag === 'img' || sel.get('type') === 'image') setRightImagePanel(sel);
+                    else setRightStylePanel(sel);
+                }
+                showToast('Undone (Ctrl+Z)');
+            } else {
+                showToast('Nothing to undo');
+            }
+        }
+        function runBuilderRedo() {
+            if (editor.UndoManager.hasRedo()) {
+                editor.UndoManager.redo();
+                const sel = editor.getSelected();
+                if (sel) {
+                    const tag = (sel.get('tagName') || '').toLowerCase();
+                    if (tag === 'img' || sel.get('type') === 'image') setRightImagePanel(sel);
+                    else setRightStylePanel(sel);
+                }
+                showToast('Redone');
+            }
+        }
+
+        function handleBuilderShortcuts(e) {
+            const mod = e.ctrlKey || e.metaKey;
+            if (!mod) return;
+            const target = e.target;
+            const isTyping = target && (
+                target.tagName === 'INPUT' ||
+                target.tagName === 'TEXTAREA' ||
+                target.isContentEditable
+            );
+            const key = (e.key || '').toLowerCase();
+            if (key === 'z' && !e.shiftKey && !isTyping) {
+                e.preventDefault();
+                runBuilderUndo();
+            } else if ((key === 'y' || (key === 'z' && e.shiftKey)) && !isTyping) {
+                e.preventDefault();
+                runBuilderRedo();
+            } else if (key === 's') {
+                e.preventDefault();
+                document.getElementById('btnSave').click();
+            }
+        }
+
+        document.getElementById('btnUndo').addEventListener('click', runBuilderUndo);
+        document.getElementById('btnRedo').addEventListener('click', runBuilderRedo);
+        window.addEventListener('keydown', handleBuilderShortcuts);
+        editor.on('canvas:frame:load', () => {
+            const win = editor.Canvas.getWindow && editor.Canvas.getWindow();
+            if (win) win.addEventListener('keydown', handleBuilderShortcuts);
+        });
 
         loadPage();
     </script>

@@ -4,9 +4,12 @@ require_admin_login(true);
 
 header('Content-Type: application/json; charset=utf-8');
 
-$slug     = sanitize_slug((string)($_GET['page'] ?? 'home'));
-$dataDir  = dirname(__DIR__, 2) . '/data/pages';
-$revDir   = dirname(__DIR__, 2) . '/data/revisions/' . $slug;
+$rawType  = (string)($_GET['type'] ?? 'page');
+$itemType = in_array($rawType, ['header', 'footer'], true) ? $rawType : 'page';
+$slug     = sanitize_slug((string)($_GET['page'] ?? ($itemType === 'page' ? 'home' : 'default')));
+$folder   = $itemType === 'header' ? '/data/headers' : ($itemType === 'footer' ? '/data/footers' : '/data/pages');
+$dataDir  = dirname(__DIR__, 2) . $folder;
+$revDir   = dirname(__DIR__, 2) . '/data/revisions/' . ($itemType === 'page' ? $slug : $itemType . '_' . $slug);
 $pageFile = $dataDir . '/' . $slug . '.json';
 
 if (!is_dir($dataDir)) mkdir($dataDir, 0755, true);
@@ -70,6 +73,7 @@ if ($action === 'save' && $_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
 
+    $existingData = file_exists($pageFile) ? json_decode(file_get_contents($pageFile), true) : [];
     $payload = [
         'slug'       => $slug,
         'title'      => trim((string)($input['title'] ?? ucfirst($slug))),
@@ -78,6 +82,10 @@ if ($action === 'save' && $_SERVER['REQUEST_METHOD'] === 'POST') {
         'css'        => (string)($input['css'] ?? ''),
         'gjs_data'   => $input['gjs_data'] ?? null
     ];
+    if ($itemType === 'page' && is_array($existingData)) {
+        if (isset($existingData['header_slug'])) $payload['header_slug'] = $existingData['header_slug'];
+        if (isset($existingData['footer_slug'])) $payload['footer_slug'] = $existingData['footer_slug'];
+    }
 
     $written = file_put_contents(
         $pageFile,
